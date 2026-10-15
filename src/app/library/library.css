@@ -1,0 +1,54 @@
+/* Base reading styles for Project Gutenberg books. Wrapped in :where() so each
+   book's own (scoped) stylesheet, loaded after this, wins on equal terms. */
+
+:where(.gutenberg-book) {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--foreground);
+  overflow-wrap: break-word;
+}
+
+:where(.gutenberg-book) p { margin: 0.6em 0; }
+:where(.gutenberg-book) h1,
+:where(.gutenberg-book) h2,
+:where(.gutenberg-book) h3,
+:where(.gutenberg-book) h4 {
+  font-family: 'Baloo 2', Arial, Helvetica, sans-serif;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 1.6em 0 0.6em;
+  text-align: center;
+}
+:where(.gutenberg-book) h1 { font-size: 2.2rem; }
+:where(.gutenberg-book) h2 { font-size: 1.7rem; }
+:where(.gutenberg-book) h3 { font-size: 1.3rem; }
+:where(.gutenberg-book) h4 { font-size: 1.1rem; }
+
+:where(.gutenberg-book) blockquote { margin: 1em 2em; }
+:where(.gutenberg-book) ul,
+:where(.gutenberg-book) ol { padding-left: 2em; margin: 0.6em 0; }
+:where(.gutenberg-book) hr { margin: 2em auto; border: 0; border-top: 1px solid currentColor; opacity: 0.3; }
+:where(.gutenberg-book) table { border-collapse: collapse; margin: 1em auto; }
+:where(.gutenberg-book) td,
+:where(.gutenberg-book) th { padding: 0.15em 0.5em; vertical-align: top; }
+:where(.gutenberg-book) a { color: var(--primary); }
+
+/* Anchor targets clear the app bar when jumped to */
+.gutenberg-book [id] { scroll-margin-top: 80px; }
+
+.gutenberg-book img { max-width: 100%; height: auto; }
+
+/* Printed page numbers: invisible, but kept as jump targets for index links.
+   !important because books style these themselves and their sheet loads later. */
+.gutenberg-book .pageNum,
+.gutenberg-book .pagenum {
+  display: inline-block !important;
+  position: static !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  vertical-align: top;
+}
+
+[data-theme="dark"] .gutenberg-book img { opacity: 0.9; }

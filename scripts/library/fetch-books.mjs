@@ -1,5 +1,6 @@
 // Download Project Gutenberg books listed in books.json and write cleaned copies
 // to public/library/<slug>/ (content.html, style.css, meta.json, images/).
+// style.css is the book's own stylesheet scoped under .gutenberg-book.
 //
 //   node scripts/library/fetch-books.mjs              # every book
 //   node scripts/library/fetch-books.mjs beowulf ...  # just these slugs
@@ -51,11 +52,85 @@ function extractBody(html) {
 }
 
 function clean(body) {
-  return body
+  body = body
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/\son[a-z]+="[^"]*"/gi, '')
     .replace(/<div style="text-align:center"><\/div>/g, '')
     .trim();
+
+  // Distributed Proofreaders colophon (availability, encoding, corrections table) closes some books
+  const colophon = body.search(/<h2[^>]*>\s*Colophon\s*<\/h2>/i);
+  if (colophon !== -1) {
+    const note = body.slice(0, colophon).search(/<div class="transcriber[a-z]*">\s*$/i);
+    body = body.slice(0, note !== -1 ? note : colophon).trim();
+  }
+  return body;
+}
+
+// Split CSS into top-level blocks: [{ prelude, body }] (body undefined for `@x ...;` statements)
+function parseCss(css) {
+  const blocks = [];
+  let i = 0;
+  while (i < css.length) {
+    const open = css.indexOf('{', i);
+    const semi = css.indexOf(';', i);
+    if (open === -1) break;
+    if (semi !== -1 && semi < open && css.slice(i, semi).trim().startsWith('@')) {
+      blocks.push({ prelude: css.slice(i, semi).trim() });
+      i = semi + 1;
+      continue;
+    }
+    let depth = 1, j = open + 1;
+    while (j < css.length && depth) {
+      if (css[j] === '{') depth++;
+      else if (css[j] === '}') depth--;
+      j++;
+    }
+    blocks.push({ prelude: css.slice(i, open).trim(), body: css.slice(open + 1, j - 1) });
+    i = j;
+  }
+  return blocks;
+}
+
+// Declarations that would fight the site's theme (dark mode, fonts) or page layout
+const DROP_DECL = /^(color|background|background-color|font-family)$/i;
+const DROP_ON_ROOT = /^(margin|margin-[a-z]+|padding|padding-[a-z]+|width|max-width|min-width)$/i;
+
+function filterDecls(body, isRoot) {
+  return body.split(';')
+    .map(d => d.trim())
+    .filter(d => {
+      const prop = d.split(':')[0].trim();
+      return d && !DROP_DECL.test(prop) && !(isRoot && DROP_ON_ROOT.test(prop));
+    })
+    .join('; ');
+}
+
+// Scope a book's stylesheet under `scope`: body/html become the scope itself,
+// Gutenberg header/footer and print-only rules are dropped
+function scopeCss(css, scope) {
+  const out = [];
+  for (const { prelude, body } of parseCss(css.replace(/\/\*[\s\S]*?\*\//g, ''))) {
+    if (body === undefined) continue;
+    if (prelude.startsWith('@')) {
+      if (/^@media\s+screen\b/i.test(prelude) || /^@media\s*\(/i.test(prelude)) {
+        const inner = scopeCss(body, scope);
+        if (inner) out.push(`${prelude} {\n${inner}\n}`);
+      }
+      continue; // @media print/handheld, @page, @font-face and the like
+    }
+    const selectors = prelude.split(',').map(s => s.trim())
+      .filter(s => s && !/#pg-|pagedjs/.test(s))
+      .map(s => {
+        const rest = s.replace(/^(html\s*)?body\b|^html\b/i, '');
+        return rest === s ? `${scope} ${s}` : `${scope}${rest}`;
+      });
+    if (!selectors.length) continue;
+    const isRoot = selectors.some(s => s === scope);
+    const decls = filterDecls(body, isRoot);
+    if (decls) out.push(`${selectors.join(', ')} { ${decls} }`);
+  }
+  return out.join('\n');
 }
 
 const stripTags = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -83,7 +158,7 @@ async function build(book) {
   const base = `https://www.gutenberg.org/cache/epub/${id}`;
   const raw = await cached(`${base}/pg${id}-images.html`, path.join(CACHE, String(id), `pg${id}-images.html`));
 
-  const css = [...raw.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n');
+  const css = scopeCss([...raw.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n'), '.gutenberg-book');
   let body = clean(extractBody(raw));
 
   // Images: download each one and point src at our copy
