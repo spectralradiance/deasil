@@ -1,0 +1,13 @@
+[
+  { "slug": "poetic-edda",          "gutenberg": 73533, "title": "The Poetic Edda",                     "translator": "Henry Adams Bellows",                      "year": 1923 },
+  { "slug": "prose-edda",           "gutenberg": 18947, "title": "The Younger Edda",                    "translator": "Rasmus B. Anderson",                       "year": 1880 },
+  { "slug": "volsunga-saga",        "gutenberg": 1152,  "title": "The Story of the Volsungs",           "translator": "Eiríkr Magnússon and William Morris",      "year": 1888 },
+  { "slug": "heimskringla",         "gutenberg": 598,   "title": "Heimskringla",                        "translator": "Samuel Laing",                             "year": 1844 },
+  { "slug": "njals-saga",           "gutenberg": 17919, "title": "The Story of Burnt Njal",             "translator": "George Webbe Dasent",                      "year": 1861 },
+  { "slug": "grettirs-saga",        "gutenberg": 12747, "title": "The Story of Grettir the Strong",     "translator": "Eiríkr Magnússon and William Morris",      "year": 1869 },
+  { "slug": "beowulf",              "gutenberg": 981,   "title": "Beowulf",                             "translator": "Francis Barton Gummere",                   "year": 1910 },
+  { "slug": "kalevala",             "gutenberg": 5186,  "title": "The Kalevala",                        "translator": "John Martin Crawford",                     "year": 1888 },
+  { "slug": "hesiod",               "gutenberg": 348,   "title": "Hesiod, the Homeric Hymns, and Homerica", "translator": "Hugh G. Evelyn-White",                  "year": 1914 },
+  { "slug": "mabinogion",           "gutenberg": 5160,  "title": "The Mabinogion",                      "translator": "Lady Charlotte Guest",                     "year": 1849 },
+  { "slug": "myths-of-the-norsemen", "gutenberg": 28497, "title": "Myths of the Norsemen",              "author": "H. A. Guerber",                                "year": 1908 }
+]

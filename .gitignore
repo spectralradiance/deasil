@@ -2,6 +2,7 @@
 
 /public/tarot-images
 /public/voluspa
+/public/library
 
 
 # dependencies
@@ -46,3 +47,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# library: raw Project Gutenberg downloads (cleaned copies go to public/library)
+/.library-cache
