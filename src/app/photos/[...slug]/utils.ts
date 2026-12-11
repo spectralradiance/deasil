@@ -7,6 +7,29 @@ import type { FolderItem, Photograph, PhotoData } from "./types";
 
 export const builder = imageUrlBuilder(client);
 
+/** GROQ projection for a photograph in a grid or lightbox. */
+export const PHOTO_FIELDS = `
+  _id,
+  title,
+  "slug": coalesce(slug.current, slug),
+  image { ..., asset-> { url, metadata { dimensions } } },
+  sourceUrl,
+  width,
+  height,
+  "dimensions": image.asset->metadata.dimensions,
+  shutterSpeed,
+  aperture,
+  focalLength,
+  cameraBody,
+  cameraLens,
+  captureDateTime
+`;
+
+/** A photo's own page. Photo slugs are unique, so it needs no album in front. */
+export function photoPath(photo: { slug: string | null }): string {
+  return photo.slug ? `/photos/${photo.slug}` : "/photos";
+}
+
 export function urlFor(source: SanityImageSource, width: number): string {
   return builder.image(source).width(width).url();
 }

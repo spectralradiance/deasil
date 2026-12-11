@@ -92,6 +92,10 @@ export default function PhotosPage() {
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
       <h1>Photography</h1>
+      <nav style={{ display: "flex", gap: 20, fontSize: 14 }}>
+        <Link href="/photos/species" style={{ color: "#007ACC", textDecoration: "none" }}>Species</Link>
+        <Link href="/photos/places" style={{ color: "#007ACC", textDecoration: "none" }}>Places</Link>
+      </nav>
       {folders.map((folder) => (
         <section key={folder._id} style={{ marginTop: 40 }}>
           <h2 style={{ marginBottom: 16 }}>{folder.title}</h2>

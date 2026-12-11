@@ -3,7 +3,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarToday, Camera, Lens, PhotoCamera, Straighten, Timer } from "@mui/icons-material";
+import { CalendarToday, Camera, Lens, PhotoCamera, Place, Straighten, Timer } from "@mui/icons-material";
 import type { PhotoData } from "./types";
 import { getPhotoDetailUrl } from "./utils";
 
@@ -45,6 +45,8 @@ export default function PhotoDetail({ photoData, parentPath }: Props) {
   const h = photoData.dimensions?.height ?? 1067;
   const hasCamera = photoData.cameraBody || photoData.cameraLens;
   const hasSettings = photoData.aperture || photoData.focalLength || photoData.shutterSpeed;
+  const species = photoData.species ?? [];
+  const linkStyle = { color: "#007ACC", textDecoration: "none" };
 
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
@@ -74,7 +76,29 @@ export default function PhotoDetail({ photoData, parentPath }: Props) {
         />
       )}
 
+      {photoData.caption && <p style={{ margin: "0 0 24px", maxWidth: 720 }}>{photoData.caption}</p>}
+
       <div style={{ columns: "3 200px", columnGap: "16px" }}>
+        {species.length > 0 && (
+          <MetaCard title="Species">
+            {species.map((s) => (
+              <div key={s.slug} style={{ marginBottom: "6px", fontSize: "0.95em" }}>
+                <Link href={`/photos/species/${s.slug}`} style={linkStyle}>{s.title}</Link>
+                {s.scientificName && s.matchStatus !== "check" && (
+                  <em style={{ opacity: 0.6, marginLeft: 8 }}>{s.scientificName}</em>
+                )}
+              </div>
+            ))}
+          </MetaCard>
+        )}
+        {photoData.location && (
+          <MetaCard title="Place">
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.95em" }}>
+              <span style={{ opacity: 0.6, display: "flex" }}><Place style={{ fontSize: 16 }} /></span>
+              <Link href={`/photos/places/${photoData.location.slug}`} style={linkStyle}>{photoData.location.title}</Link>
+            </div>
+          </MetaCard>
+        )}
         {photoData.captureDateTime && (
           <MetaCard title="Captured">
             <MetaRow

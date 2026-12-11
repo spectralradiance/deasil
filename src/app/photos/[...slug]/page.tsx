@@ -6,7 +6,7 @@ import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { client } from "../../sanity-client";
 import type { SanityImageSource } from "@sanity/image-url";
-import type { FolderItem, FolderData, Photograph, AlbumData, PhotoData } from "./types";
+import type { FolderItem, FolderData, Photograph, AlbumData, PhotoData, SpeciesLink, LocationLink } from "./types";
 import FolderView from "./FolderView";
 import AlbumView from "./AlbumView";
 import PhotoDetail from "./PhotoDetail";
@@ -48,8 +48,14 @@ export default function PhotosSlugPage({ params }: { params: Promise<{ slug: str
           cameraBody?: string;
           cameraLens?: string;
           captureDateTime?: string;
+          caption?: string | null;
+          species?: SpeciesLink[] | null;
+          location?: LocationLink | null;
         } | null>(`
-          *[(slug.current == $slug || slug == $slug)][0] {
+          *[_type in ["folder", "album", "photograph"] && (
+            slug.current == $slug || slug == $slug ||
+            (_type == "photograph" && slug.current == $last)
+          )] | order(select(slug.current == $slug => 0, 1))[0] {
             _id,
             _type,
             title,
@@ -89,9 +95,12 @@ export default function PhotosSlugPage({ params }: { params: Promise<{ slug: str
             focalLength,
             cameraBody,
             cameraLens,
-            captureDateTime
+            captureDateTime,
+            caption,
+            "species": species[]->{ title, "slug": slug.current, scientificName, matchStatus },
+            "location": location->{ title, "slug": slug.current }
           }
-        `, { slug: fullSlug });
+        `, { slug: fullSlug, last: fullSlug.split("/").pop() });
 
         if (doc?.hasChildren) {
           setPageType("folder");
@@ -106,6 +115,7 @@ export default function PhotosSlugPage({ params }: { params: Promise<{ slug: str
             dimensions: doc.dimensions, shutterSpeed: doc.shutterSpeed, aperture: doc.aperture,
             focalLength: doc.focalLength, cameraBody: doc.cameraBody, cameraLens: doc.cameraLens,
             captureDateTime: doc.captureDateTime,
+            caption: doc.caption, species: doc.species, location: doc.location,
           });
         }
       } catch (error) {

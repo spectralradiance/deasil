@@ -13,16 +13,24 @@ import {
   Camera, Lens, Info, InsertLink, PhotoCamera, ShoppingCart,
   Straighten, Timer, Visibility, VisibilityOff,
 } from "@mui/icons-material";
-import type { AlbumData } from "./types";
+import type { AlbumData, Photograph } from "./types";
 import { getThumbnailUrl, getFullUrl, getSmugmugBuyUrl } from "./utils";
 
 interface Props {
   albumData: AlbumData;
   currentPath: string;
+  /** Shown between the title and the photo count (species and place pages). */
+  intro?: React.ReactNode;
+  backHref?: string;
+  backLabel?: string;
+  /** Where a photo's own page lives. Defaults to a page under the album. */
+  photoHref?: (photo: Photograph) => string;
 }
 
-export default function AlbumView({ albumData, currentPath }: Props) {
+export default function AlbumView({ albumData, currentPath, intro, backHref = "/photos", backLabel = "Back to Photos", photoHref }: Props) {
   const photographs = albumData.photographs;
+  const hrefFor = (photo: Photograph) =>
+    photoHref ? photoHref(photo) : photo.slug ? `${currentPath}/${photo.slug}` : currentPath;
   const [lightboxIndex, setLightboxIndex] = useState(-1);
   const [showCaptions, setShowCaptions] = useState(true);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -30,9 +38,10 @@ export default function AlbumView({ albumData, currentPath }: Props) {
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
       <h1 style={{ margin: "0 0 12px 0" }}>{albumData.title}</h1>
-      <Link href="/photos" style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
-        ← Back to Photos
+      <Link href={backHref} style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
+        ← {backLabel}
       </Link>
+      {intro}
       <p style={{ color: "#888", fontSize: "14px", margin: "8px 0 24px" }}>
         {photographs.length} {photographs.length === 1 ? "photo" : "photos"}
       </p>
@@ -96,7 +105,7 @@ export default function AlbumView({ albumData, currentPath }: Props) {
                     {photo.title}
                   </span>
                   <Link
-                    href={photo.slug ? `${currentPath}/${photo.slug}` : currentPath}
+                    href={hrefFor(photo)}
                     onClick={(e) => e.stopPropagation()}
                     style={{ color: "white", display: "flex" }}
                   >
@@ -122,9 +131,7 @@ export default function AlbumView({ albumData, currentPath }: Props) {
               onClick={() => {
                 const photo = photographs[lightboxIndex];
                 if (photo) {
-                  navigator.clipboard.writeText(
-                    photo.slug ? `${window.location.origin}${currentPath}/${photo.slug}` : window.location.href
-                  );
+                  navigator.clipboard.writeText(`${window.location.origin}${hrefFor(photo)}`);
                   setSnackbarOpen(true);
                 }
               }}
@@ -132,7 +139,7 @@ export default function AlbumView({ albumData, currentPath }: Props) {
             >
               <InsertLink style={{ fontSize: 24 }} />
             </button>,
-            <button key="buy" type="button" title="Buy print on SmugMug" className="yarl__button"
+            getSmugmugBuyUrl(photographs[lightboxIndex]?.sourceUrl ?? null) && <button key="buy" type="button" title="Buy print on SmugMug" className="yarl__button"
               onClick={() => {
                 const photo = photographs[lightboxIndex];
                 const buyUrl = photo ? getSmugmugBuyUrl(photo.sourceUrl) : null;
