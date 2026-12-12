@@ -9,7 +9,7 @@ import type { SanityImageSource } from "@sanity/image-url";
 
 const builder = imageUrlBuilder(client);
 
-const FOLDER_ORDER = ["Animals", "Plants & Fungi", "Environment"];
+const FOLDER_ORDER = ["Animals", "Plants & Fungi", "Environment", "Locations"];
 
 type AlbumItem = {
   _id: string;
@@ -20,6 +20,7 @@ type AlbumItem = {
   coverImage: SanityImageSource | null;
   coverSourceUrl: string | null;
   childCount: number | null;
+  total: number;
 };
 
 type FolderSection = {
@@ -51,7 +52,7 @@ export default function PhotosPage() {
     async function fetchItems() {
       try {
         const data = await client.fetch<FolderSection[]>(`
-          *[_type == "folder" && title in ["Animals", "Plants & Fungi", "Environment"]] {
+          *[_type == "folder" && title in $titles && !defined(*[_type == "folder" && references(^._id)][0])] {
             _id,
             title,
             "slug": slug.current,
@@ -61,13 +62,18 @@ export default function PhotosPage() {
               title,
               "slug": slug.current,
               "photoCount": count(photographs),
-              "coverImage": coalesce(photographs[0]->image, children[0]->photographs[0]->image),
-              "coverSourceUrl": coalesce(photographs[0]->sourceUrl, children[0]->photographs[0]->sourceUrl),
+              "coverImage": coalesce(photographs[0]->image, (children[]->photographs[0]->image)[defined(@)][0]),
+              "coverSourceUrl": coalesce(photographs[0]->sourceUrl, (children[]->photographs[0]->sourceUrl)[defined(@)][0]),
               "childCount": count(children),
+              "total": coalesce(count(photographs), 0) + coalesce(count(children[]->photographs[]), 0),
             }
           }
-        `);
-        const sorted = (data ?? []).sort(
+        `, { titles: FOLDER_ORDER });
+        // Hide galleries with no photos yet, and sections left empty by that.
+        const sorted = (data ?? [])
+          .map((f) => ({ ...f, children: (f.children ?? []).filter((c) => c.total > 0) }))
+          .filter((f) => f.children.length > 0)
+          .sort(
           (a, b) => FOLDER_ORDER.indexOf(a.title) - FOLDER_ORDER.indexOf(b.title)
         );
         setFolders(sorted);
