@@ -21,6 +21,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    // The photo pages moved from /photos to /photography.
+    return [
+      { source: "/photos", destination: "/photography", permanent: true },
+      { source: "/photos/:path*", destination: "/photography/:path*", permanent: true },
+    ];
+  },
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/i,

@@ -14,8 +14,8 @@ import PhotoDetail from "./PhotoDetail";
 export default function PhotosSlugPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug: slugArr } = use(params);
   const fullSlug = slugArr.join("/");
-  const currentPath = `/photos/${fullSlug}`;
-  const parentPath = slugArr.length > 1 ? `/photos/${slugArr.slice(0, -1).join("/")}` : "/photos";
+  const currentPath = `/photography/${fullSlug}`;
+  const parentPath = slugArr.length > 1 ? `/photography/${slugArr.slice(0, -1).join("/")}` : "/photography";
 
   const [loading, setLoading] = useState(true);
   const [pageType, setPageType] = useState<"folder" | "album" | "photo" | null>(null);
@@ -142,7 +142,7 @@ export default function PhotosSlugPage({ params }: { params: Promise<{ slug: str
 
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
-      <Link href="/photos" style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
+      <Link href="/photography" style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
         ← Back to Photos
       </Link>
       <p style={{ color: "#888", marginTop: 16 }}>Page not found.</p>

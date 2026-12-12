@@ -88,7 +88,7 @@ export default function ThisWeekPage() {
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
       <h1 style={{ margin: "0 0 12px 0" }}>Photos of the week</h1>
-      <Link href="/photos" style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
+      <Link href="/photography" style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
         ← Back to Photos
       </Link>
       <p style={{ color: "#888", fontSize: "14px", margin: "8px 0 24px" }}>

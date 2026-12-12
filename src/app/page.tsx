@@ -9,7 +9,7 @@ import SundialIcon from './programs/SundialIcon';
 
 const sections = [
   {
-    href: '/photos',
+    href: '/photography',
     title: 'Photography',
     description: 'Animals, plants and fungi, and the places they live',
     icon: <PhotoCameraOutlined sx={{ fontSize: 40 }} />,

@@ -83,7 +83,7 @@ export default function PhotoDetail({ photoData, parentPath }: Props) {
           <MetaCard title="Species">
             {species.map((s) => (
               <div key={s.slug} style={{ marginBottom: "6px", fontSize: "0.95em" }}>
-                <Link href={`/photos/species/${s.slug}`} style={linkStyle}>{s.title}</Link>
+                <Link href={`/photography/species/${s.slug}`} style={linkStyle}>{s.title}</Link>
                 {s.scientificName && s.matchStatus !== "check" && (
                   <em style={{ opacity: 0.6, marginLeft: 8 }}>{s.scientificName}</em>
                 )}
@@ -95,7 +95,7 @@ export default function PhotoDetail({ photoData, parentPath }: Props) {
           <MetaCard title="Place">
             <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.95em" }}>
               <span style={{ opacity: 0.6, display: "flex" }}><Place style={{ fontSize: 16 }} /></span>
-              <Link href={`/photos/places/${photoData.location.slug}`} style={linkStyle}>{photoData.location.title}</Link>
+              <Link href={`/photography/places/${photoData.location.slug}`} style={linkStyle}>{photoData.location.title}</Link>
             </div>
           </MetaCard>
         )}

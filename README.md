@@ -171,6 +171,9 @@ by side.
 - Filter the card browser by arcana or element
 - Info panel: instructions and data sources
 - Consistent design across tarot, runes and ogham
+- Tarot keywords and descriptions drawing on spiritual ecology
+- A photo deck: find photographs from my own collection that could stand for each card
+- Card meanings drawn from universal metaphysics and eudaimonia
 
 **Glyph**
 - Greek alphabet; preset words and names (Thor, Odin, Cernunnos, χάος, river, earth, time)

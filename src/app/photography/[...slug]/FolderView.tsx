@@ -31,12 +31,12 @@ export default function FolderView({ folderData, parentPath }: Props) {
       <Masonry columns={{ xs: 2, sm: 3, md: 4 }} spacing={2} sx={{ mt: 1 }}>
         {items.map((item) => {
           const coverUrl = getCoverUrl(item);
-          const href = item.slug ? `/photos/${item.slug}` : null;
+          const href = item.slug ? `/photography/${item.slug}` : null;
           const subtitle = item._type === "folder"
             ? `${item.childCount ?? 0} ${item.childCount === 1 ? "item" : "items"}`
             : `${item.photoCount ?? 0} ${item.photoCount === 1 ? "photo" : "photos"}`;
           return (
-            <Link key={item._id} href={href ?? "/photos"} style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+            <Link key={item._id} href={href ?? "/photography"} style={{ textDecoration: "none", color: "inherit", display: "block" }}>
               <div
                 style={{
                   position: "relative",

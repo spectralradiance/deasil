@@ -70,7 +70,7 @@ export default function SpeciesIndexPage() {
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
       <h1 style={{ margin: "0 0 12px 0" }}>Species</h1>
-      <Link href="/photos" style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
+      <Link href="/photography" style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
         ← Back to Photos
       </Link>
 
@@ -88,7 +88,7 @@ export default function SpeciesIndexPage() {
             {list.map((item) => {
               const src = coverUrl(item);
               return (
-                <Link key={item._id} href={`/photos/species/${item.slug}`} style={{ textDecoration: "none", color: "inherit" }}>
+                <Link key={item._id} href={`/photography/species/${item.slug}`} style={{ textDecoration: "none", color: "inherit" }}>
                   <div style={{ width: "100%", aspectRatio: "1 / 1", overflow: "hidden", borderRadius: 8, background: "#222" }}>
                     {src && (
                       // eslint-disable-next-line @next/next/no-img-element

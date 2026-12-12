@@ -58,7 +58,7 @@ export default function AppBar() {
   };
 
   const menuOptions = [
-    { label: 'photography',  href: '/photos'   },
+    { label: 'photography',  href: '/photography'   },
     { label: 'programs',     href: '/programs' },
   ];
 

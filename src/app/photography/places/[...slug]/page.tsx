@@ -79,7 +79,7 @@ export default function PlacePage({ params }: { params: Promise<{ slug: string[]
   if (!place) {
     return (
       <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
-        <Link href="/photos/places" style={{ ...link, fontSize: 14 }}>← All places</Link>
+        <Link href="/photography/places" style={{ ...link, fontSize: 14 }}>← All places</Link>
         <p style={{ color: "#888", marginTop: 16 }}>Place not found.</p>
       </main>
     );
@@ -88,15 +88,15 @@ export default function PlacePage({ params }: { params: Promise<{ slug: string[]
   return (
     <AlbumView
       albumData={{ _id: place._id, title: place.title, photographs: place.photographs ?? [] }}
-      currentPath={`/photos/places/${slug}`}
-      backHref={place.parent ? `/photos/places/${place.parent.slug}` : "/photos/places"}
+      currentPath={`/photography/places/${slug}`}
+      backHref={place.parent ? `/photography/places/${place.parent.slug}` : "/photography/places"}
       backLabel={place.parent ? place.parent.title : "All places"}
       photoHref={photoPath}
       intro={
         <div style={{ maxWidth: 720, margin: "16px 0 0" }}>
           {place.description?.length ? <PortableText value={place.description} /> : null}
-          <LinkList label="Within it:" items={place.children} base="/photos/places" />
-          <LinkList label="Species seen here:" items={place.species} base="/photos/species" />
+          <LinkList label="Within it:" items={place.children} base="/photography/places" />
+          <LinkList label="Species seen here:" items={place.species} base="/photography/species" />
         </div>
       }
     />

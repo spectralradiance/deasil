@@ -48,7 +48,7 @@ export default function PlacesIndexPage() {
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
       <h1 style={{ margin: "0 0 12px 0" }}>Places</h1>
-      <Link href="/photos" style={{ ...link, fontSize: "14px", display: "inline-block" }}>← Back to Photos</Link>
+      <Link href="/photography" style={{ ...link, fontSize: "14px", display: "inline-block" }}>← Back to Photos</Link>
 
       {loading && <p>Loading...</p>}
       {error && <p style={{ color: "#888" }}>Couldn&apos;t load places right now.</p>}
@@ -57,7 +57,7 @@ export default function PlacesIndexPage() {
       {regions.map((region) => (
         <section key={region._id} style={{ marginTop: 32 }}>
           <h2 style={{ marginBottom: 4 }}>
-            <Link href={`/photos/places/${region.slug}`} style={{ color: "inherit", textDecoration: "none" }}>{region.title}</Link>
+            <Link href={`/photography/places/${region.slug}`} style={{ color: "inherit", textDecoration: "none" }}>{region.title}</Link>
           </h2>
           <p style={{ color: "#888", fontSize: 14, margin: "0 0 12px" }}>
             {region.count} {region.count === 1 ? "photo" : "photos"}
@@ -65,7 +65,7 @@ export default function PlacesIndexPage() {
           <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexWrap: "wrap", gap: "8px 20px" }}>
             {region.places.map((p) => (
               <li key={p.slug}>
-                <Link href={`/photos/places/${p.slug}`} style={link}>{p.title}</Link>
+                <Link href={`/photography/places/${p.slug}`} style={link}>{p.title}</Link>
               </li>
             ))}
           </ul>

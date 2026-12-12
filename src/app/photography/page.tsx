@@ -99,8 +99,8 @@ export default function PhotosPage() {
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
       <h1>Photography</h1>
       <nav style={{ display: "flex", gap: 20, fontSize: 14 }}>
-        <Link href="/photos/species" style={{ color: "#007ACC", textDecoration: "none" }}>Species</Link>
-        <Link href="/photos/places" style={{ color: "#007ACC", textDecoration: "none" }}>Places</Link>
+        <Link href="/photography/species" style={{ color: "#007ACC", textDecoration: "none" }}>Species</Link>
+        <Link href="/photography/places" style={{ color: "#007ACC", textDecoration: "none" }}>Places</Link>
       </nav>
       {folders.map((folder) => (
         <section key={folder._id} style={{ marginTop: 40 }}>
@@ -114,7 +114,7 @@ export default function PhotosPage() {
           >
             {folder.children?.map((item) => {
               const coverUrl = getCoverUrl(item);
-              const href = `/photos/${item.slug}`;
+              const href = `/photography/${item.slug}`;
               return (
                 <Link key={item._id} href={href} style={{ textDecoration: "none", color: "inherit" }}>
                   <div

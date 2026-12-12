@@ -19,15 +19,17 @@ import { getThumbnailUrl, getFullUrl, getSmugmugBuyUrl } from "./utils";
 interface Props {
   albumData: AlbumData;
   currentPath: string;
-  /** Shown between the title and the photo count (species and place pages). */
+  /** Shown between the title and the photo count (place pages). */
   intro?: React.ReactNode;
+  /** A side column beside the photos on wide screens, above them on narrow ones (species pages). */
+  aside?: React.ReactNode;
   backHref?: string;
   backLabel?: string;
   /** Where a photo's own page lives. Defaults to a page under the album. */
   photoHref?: (photo: Photograph) => string;
 }
 
-export default function AlbumView({ albumData, currentPath, intro, backHref = "/photos", backLabel = "Back to Photos", photoHref }: Props) {
+export default function AlbumView({ albumData, currentPath, intro, aside, backHref = "/photography", backLabel = "Back to Photos", photoHref }: Props) {
   const photographs = albumData.photographs;
   const hrefFor = (photo: Photograph) =>
     photoHref ? photoHref(photo) : photo.slug ? `${currentPath}/${photo.slug}` : currentPath;
@@ -42,14 +44,21 @@ export default function AlbumView({ albumData, currentPath, intro, backHref = "/
         ← {backLabel}
       </Link>
       {intro}
-      <p style={{ color: "#888", fontSize: "14px", margin: "8px 0 24px" }}>
-        {photographs.length} {photographs.length === 1 ? "photo" : "photos"}
-      </p>
+      {!aside && (
+        <p style={{ color: "#888", fontSize: "14px", margin: "8px 0 24px" }}>
+          {photographs.length} {photographs.length === 1 ? "photo" : "photos"}
+        </p>
+      )}
 
       <style>{`
         @keyframes photoFadeIn {
           from { opacity: 0; transform: translateY(10px); }
           to   { opacity: 1; transform: translateY(0); }
+        }
+        .album-split { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 24px; }
+        @media (max-width: 899px) {
+          .album-split { display: block; }
+          .album-split > aside { margin-bottom: 24px; }
         }
         @media (max-width: 600px) {
           .lightbox-caption-bar { padding-top: 56px !important; }
@@ -64,8 +73,15 @@ export default function AlbumView({ albumData, currentPath, intro, backHref = "/
         }
       `}</style>
 
-      {photographs.length > 0 ? (
-        <Masonry columns={{ xs: 2, sm: 3, md: 4, lg: 5 }} spacing={1}>
+      {(() => {
+        const grid = photographs.length > 0 ? (
+        <Masonry
+          columns={aside
+            // Beside an info column: fewer, larger photos, and no third column for just two.
+            ? { xs: 2, sm: Math.min(3, Math.max(2, photographs.length)), md: 2, lg: Math.min(3, Math.max(2, photographs.length)) }
+            : { xs: 2, sm: 3, md: 4, lg: 5 }}
+          spacing={1}
+        >
           {photographs.map((photo, i) => {
             const thumb = getThumbnailUrl(photo);
             const w = photo.width ?? photo.dimensions?.width ?? 3;
@@ -118,7 +134,14 @@ export default function AlbumView({ albumData, currentPath, intro, backHref = "/
         </Masonry>
       ) : (
         <p>No photos found in this album.</p>
-      )}
+      );
+        return aside ? (
+          <div className="album-split">
+            <aside>{aside}</aside>
+            <div>{grid}</div>
+          </div>
+        ) : grid;
+      })()}
 
       <Lightbox
         open={lightboxIndex >= 0}

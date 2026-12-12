@@ -27,7 +27,7 @@ export const PHOTO_FIELDS = `
 
 /** A photo's own page. Photo slugs are unique, so it needs no album in front. */
 export function photoPath(photo: { slug: string | null }): string {
-  return photo.slug ? `/photos/${photo.slug}` : "/photos";
+  return photo.slug ? `/photography/${photo.slug}` : "/photography";
 }
 
 export function urlFor(source: SanityImageSource, width: number): string {
