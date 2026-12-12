@@ -11,6 +11,11 @@ export type FolderItem = {
   coverImage: SanityImageSource | null;
   coverSourceUrl: string | null;
   childCount: number | null;
+  coverDimensions?: { width: number; height: number } | null;
+  /** Photos in it and in its direct children. */
+  total?: number | null;
+  /** A few photos from inside, for rows view. */
+  previews?: { image: SanityImageSource | null; sourceUrl: string | null }[] | null;
 };
 
 export type FolderData = {
