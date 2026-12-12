@@ -29,7 +29,8 @@ export type CollectionItem = {
   details?: React.ReactNode;
 };
 
-export type CollectionSection = { label: string | null; items: CollectionItem[] };
+/** A titled group. With href, the title links to the group's own page. */
+export type CollectionSection = { label: string | null; href?: string; items: CollectionItem[] };
 
 type Props = {
   sections: CollectionSection[];
@@ -200,7 +201,11 @@ export default function Collection({ sections, view, onOpen, columns = { xs: 2, 
           <section key={section.label ?? "all"} style={{ marginBottom: grouped ? 32 : 0 }}>
             {grouped && (
               <h2 style={{ fontSize: 15, fontWeight: 600, margin: "0 0 12px", display: "flex", gap: 8, alignItems: "baseline" }}>
-                {section.label ?? "Other"}
+                {section.href ? (
+                  <Link href={section.href} style={{ color: "inherit", textDecoration: "none" }}>{section.label ?? "Other"}</Link>
+                ) : (
+                  section.label ?? "Other"
+                )}
                 <span style={{ color: muted, fontWeight: 400, fontSize: 13 }}>{section.items.length}</span>
               </h2>
             )}

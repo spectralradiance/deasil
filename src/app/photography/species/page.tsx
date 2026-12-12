@@ -1,11 +1,14 @@
-// Index of every species that has at least one photo, grouped the way the Lightroom keyword tree groups them.
+// Index of every species that has at least one photo, in masonry, grid or rows view, grouped the
+// way the Lightroom keyword tree groups them (or by kingdom, or not at all).
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { SanityImageSource } from "@sanity/image-url";
 import { client } from "../../sanity-client";
+import Collection, { groupBy, type CollectionItem, type ViewMode } from "../../components/collection/Collection";
+import ViewControls, { useStoredState, VIEW_MODES } from "../../components/collection/ViewControls";
 import { builder, smugmugResize } from "../[...slug]/utils";
 
 type SpeciesItem = {
@@ -15,8 +18,10 @@ type SpeciesItem = {
   scientificName: string | null;
   matchStatus: string | null;
   groupPath: string[] | null;
+  nonNative: boolean | null;
+  summary: string | null;
   count: number;
-  cover: { image: SanityImageSource | null; sourceUrl: string | null } | null;
+  cover: { image: SanityImageSource | null; sourceUrl: string | null; dims: { width: number; height: number } | null } | null;
 };
 
 const QUERY = `
@@ -27,16 +32,16 @@ const QUERY = `
     scientificName,
     matchStatus,
     groupPath,
+    nonNative,
+    "summary": referenceSummary,
     "count": count(*[_type == "photograph" && references(^._id)]),
-    "cover": *[_type == "photograph" && references(^._id)] | order(captureDateTime desc)[0] { image, sourceUrl }
+    "cover": *[_type == "photograph" && references(^._id)] | order(captureDateTime desc)[0] {
+      image, sourceUrl, "dims": image.asset->metadata.dimensions
+    }
   }[count > 0] | order(title asc)
 `;
 
-function coverUrl(item: SpeciesItem): string | null {
-  if (item.cover?.image) return builder.image(item.cover.image).width(400).height(400).auto("format").url();
-  if (item.cover?.sourceUrl) return smugmugResize(item.cover.sourceUrl, "M");
-  return null;
-}
+const muted = "rgba(128,128,128,0.95)";
 
 /** "Animal > Bird > Corvids" files under "Bird"; a species directly under "Animal" files under "Animal". */
 function sectionOf(item: SpeciesItem): string {
@@ -44,10 +49,58 @@ function sectionOf(item: SpeciesItem): string {
   return path[1] ?? path[0] ?? "Other";
 }
 
+const GROUPS = [
+  { value: "group", label: "Group", key: sectionOf },
+  { value: "kingdom", label: "Kingdom", key: (i: SpeciesItem) => i.groupPath?.[0] ?? "Other" },
+];
+
+const showName = (item: SpeciesItem) => item.scientificName && item.matchStatus !== "check";
+
+function SpeciesDetails({ item, href }: { item: SpeciesItem; href: string }) {
+  return (
+    <div style={{ fontSize: 14, lineHeight: 1.6 }}>
+      <h3 style={{ margin: 0, fontSize: "1.2em" }}>
+        <Link href={href} style={{ color: "inherit", textDecoration: "none" }}>{item.title}</Link>
+      </h3>
+      {showName(item) && <div style={{ fontStyle: "italic", color: muted }}>{item.scientificName}</div>}
+      <div style={{ color: muted, fontSize: 13, margin: "4px 0 10px" }}>
+        {(item.groupPath ?? []).join(" › ")}
+        {item.nonNative && <span style={{ color: "#c77700" }}> · Non-native</span>}
+        {" · "}{item.count} {item.count === 1 ? "photo" : "photos"}
+      </div>
+      {item.summary && item.matchStatus !== "check" && (
+        <p style={{ margin: "0 0 10px", display: "-webkit-box", WebkitLineClamp: 5, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+          {item.summary}
+        </p>
+      )}
+      <Link href={href} style={{ color: "#007ACC", textDecoration: "none", fontSize: 13 }}>Species page →</Link>
+    </div>
+  );
+}
+
+function toItem(item: SpeciesItem): CollectionItem {
+  const href = `/photography/species/${item.slug}`;
+  const img = item.cover?.image;
+  return {
+    id: item._id,
+    title: item.title,
+    subtitle: showName(item) ? item.scientificName! : `${item.count} ${item.count === 1 ? "photo" : "photos"}`,
+    href,
+    thumb: img ? builder.image(img).width(600).auto("format").url() : item.cover?.sourceUrl ? smugmugResize(item.cover.sourceUrl, "L") : "",
+    large: img ? builder.image(img).width(1000).auto("format").url() : undefined,
+    width: item.cover?.dims?.width ?? 1500,
+    height: item.cover?.dims?.height ?? 1000,
+    optimized: false,
+    details: <SpeciesDetails item={item} href={href} />,
+  };
+}
+
 export default function SpeciesIndexPage() {
   const [items, setItems] = useState<SpeciesItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [view, setView] = useStoredState<ViewMode>("species:view", "grid", VIEW_MODES);
+  const [groupChoice, setGroup] = useStoredState<string>("species:group", "group");
 
   useEffect(() => {
     client
@@ -60,12 +113,12 @@ export default function SpeciesIndexPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const sections = new Map<string, SpeciesItem[]>();
-  for (const item of items) {
-    const key = sectionOf(item);
-    sections.set(key, [...(sections.get(key) ?? []), item]);
-  }
-  const ordered = [...sections.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  const active = GROUPS.find((g) => g.value === groupChoice);
+  const sections = useMemo(
+    () =>
+      (active ? groupBy(items, active.key) : [{ label: null, items }]).map((s) => ({ label: s.label, items: s.items.map(toItem) })),
+    [items, active],
+  );
 
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
@@ -78,33 +131,14 @@ export default function SpeciesIndexPage() {
       {error && <p style={{ color: "#888" }}>Couldn&apos;t load species right now.</p>}
       {!loading && !error && items.length === 0 && <p style={{ color: "#888" }}>No species yet.</p>}
       {!loading && items.length > 0 && (
-        <p style={{ color: "#888", fontSize: "14px", margin: "8px 0 0" }}>{items.length} species</p>
-      )}
-
-      {ordered.map(([section, list]) => (
-        <section key={section} style={{ marginTop: 32 }}>
-          <h2 style={{ marginBottom: 16 }}>{section}</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 16 }}>
-            {list.map((item) => {
-              const src = coverUrl(item);
-              return (
-                <Link key={item._id} href={`/photography/species/${item.slug}`} style={{ textDecoration: "none", color: "inherit" }}>
-                  <div style={{ width: "100%", aspectRatio: "1 / 1", overflow: "hidden", borderRadius: 8, background: "#222" }}>
-                    {src && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={src} alt={item.title} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                    )}
-                  </div>
-                  <div style={{ marginTop: 8, fontSize: "0.9em", fontWeight: 500 }}>{item.title}</div>
-                  {item.scientificName && item.matchStatus !== "check" && (
-                    <div style={{ fontSize: "0.8em", fontStyle: "italic", color: "#888" }}>{item.scientificName}</div>
-                  )}
-                </Link>
-              );
-            })}
+        <>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, margin: "8px 0 24px" }}>
+            <span style={{ color: "#888", fontSize: 14 }}>{items.length} species</span>
+            <ViewControls view={view} onView={setView} group={active?.value ?? "none"} onGroup={setGroup} groups={GROUPS} />
           </div>
-        </section>
-      ))}
+          <Collection sections={sections} view={view} captions="always" />
+        </>
+      )}
     </main>
   );
 }
