@@ -22,7 +22,10 @@ export const PHOTO_FIELDS = `
   focalLength,
   cameraBody,
   cameraLens,
-  captureDateTime
+  captureDateTime,
+  caption,
+  "species": species[]->{ title, "slug": slug.current, scientificName, matchStatus },
+  "location": location->{ title, "slug": slug.current }
 `;
 
 /** A photo's own page. Photo slugs are unique, so it needs no album in front. */

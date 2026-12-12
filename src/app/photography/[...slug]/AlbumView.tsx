@@ -1,20 +1,21 @@
-// Masonry photo grid for an album, with a lightbox, caption bar, and copy-link / buy-print toolbar.
+// A set of photos (album, species, place) in masonry, grid or rows view, optionally grouped by
+// year, place or species, with a lightbox, caption bar, and copy-link / buy-print toolbar.
 
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import Masonry from "@mui/lab/Masonry";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import Snackbar from "@mui/material/Snackbar";
 import {
-  Camera, Lens, Info, InsertLink, PhotoCamera, ShoppingCart,
+  Camera, Lens, InsertLink, PhotoCamera, ShoppingCart,
   Straighten, Timer, Visibility, VisibilityOff,
 } from "@mui/icons-material";
+import Collection, { groupBy, type CollectionItem, type ViewMode } from "../../components/collection/Collection";
+import ViewControls, { useStoredState, VIEW_MODES, type GroupOption } from "../../components/collection/ViewControls";
 import type { AlbumData, Photograph } from "./types";
-import { getThumbnailUrl, getFullUrl, getSmugmugBuyUrl } from "./utils";
+import { getThumbnailUrl, getFullUrl, getSmugmugBuyUrl, urlFor } from "./utils";
 
 interface Props {
   albumData: AlbumData;
@@ -27,15 +28,126 @@ interface Props {
   backLabel?: string;
   /** Where a photo's own page lives. Defaults to a page under the album. */
   photoHref?: (photo: Photograph) => string;
+  /** Grouping choices to leave out (e.g. "species" on a species page). */
+  hideGroups?: string[];
 }
 
-export default function AlbumView({ albumData, currentPath, intro, aside, backHref = "/photography", backLabel = "Back to Photos", photoHref }: Props) {
+const link = { color: "#007ACC", textDecoration: "none" };
+const muted = "rgba(128,128,128,0.95)";
+
+const GROUPS: (GroupOption & { key: (p: Photograph) => string | null | undefined; order: "asc" | "desc" })[] = [
+  { value: "year", label: "Year", key: (p) => p.captureDateTime?.slice(0, 4), order: "desc" },
+  { value: "place", label: "Place", key: (p) => p.location?.title, order: "asc" },
+  { value: "species", label: "Species", key: (p) => p.species?.[0]?.title, order: "asc" },
+];
+const DEFAULT_GROUP: Record<ViewMode, string> = { masonry: "none", grid: "year", rows: "none" };
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+}
+
+function PhotoDetails({ photo, href }: { photo: Photograph; href: string }) {
+  const settings = [photo.aperture, photo.focalLength ? `${photo.focalLength}mm` : null, photo.shutterSpeed].filter(Boolean);
+  const camera = [photo.cameraBody, photo.cameraLens].filter(Boolean);
+  return (
+    <div style={{ fontSize: 14, lineHeight: 1.6 }}>
+      <h3 style={{ margin: "0 0 4px", fontSize: "1.15em" }}>
+        <Link href={href} style={{ color: "inherit", textDecoration: "none" }}>{photo.title}</Link>
+      </h3>
+      {photo.captureDateTime && <div style={{ color: muted, marginBottom: 10 }}>{formatDate(photo.captureDateTime)}</div>}
+      {photo.caption && <p style={{ margin: "0 0 10px" }}>{photo.caption}</p>}
+      {photo.species?.length ? (
+        <div>
+          {photo.species.map((s, i) => (
+            <span key={s.slug}>
+              {i > 0 && ", "}
+              <Link href={`/photography/species/${s.slug}`} style={link}>{s.title}</Link>
+              {s.scientificName && s.matchStatus !== "check" && (
+                <span style={{ fontStyle: "italic", color: muted }}> {s.scientificName}</span>
+              )}
+            </span>
+          ))}
+        </div>
+      ) : null}
+      {photo.location && (
+        <div>
+          <Link href={`/photography/places/${photo.location.slug}`} style={link}>{photo.location.title}</Link>
+        </div>
+      )}
+      {(camera.length > 0 || settings.length > 0) && (
+        <div style={{ color: muted, fontSize: 13, marginTop: 10 }}>
+          {camera.length > 0 && <div>{camera.join(" · ")}</div>}
+          {settings.length > 0 && <div>{settings.join(" · ")}</div>}
+        </div>
+      )}
+      <div style={{ marginTop: 10 }}>
+        <Link href={href} style={{ ...link, fontSize: 13 }}>Photo page →</Link>
+      </div>
+    </div>
+  );
+}
+
+export default function AlbumView({ albumData, currentPath, intro, aside, backHref = "/photography", backLabel = "Back to Photos", photoHref, hideGroups = [] }: Props) {
   const photographs = albumData.photographs;
   const hrefFor = (photo: Photograph) =>
     photoHref ? photoHref(photo) : photo.slug ? `${currentPath}/${photo.slug}` : currentPath;
   const [lightboxIndex, setLightboxIndex] = useState(-1);
   const [showCaptions, setShowCaptions] = useState(true);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
+
+  // One choice of view for every photo page; grouping is remembered per view.
+  const [view, setView] = useStoredState<ViewMode>("photos:view", "masonry", VIEW_MODES);
+  const [groupChoice, setGroup] = useStoredState<string>(`photos:group:${view}`, DEFAULT_GROUP[view]);
+
+  // Offer only groupings that some photo here has a value for.
+  const groupOptions = GROUPS.filter((g) => !hideGroups.includes(g.value) && photographs.some((p) => g.key(p)));
+  const active = groupOptions.find((g) => g.value === groupChoice);
+
+  const sections = useMemo(
+    () => (active ? groupBy(photographs, active.key, active.order) : [{ label: null, items: photographs }]),
+    [photographs, active],
+  );
+  // Lightbox order follows what's on screen.
+  const ordered = useMemo(() => sections.flatMap((s) => s.items), [sections]);
+
+  const toItem = (p: Photograph): CollectionItem => ({
+    id: p._id,
+    title: p.title,
+    href: hrefFor(p),
+    thumb: getThumbnailUrl(p),
+    large: p.image ? urlFor(p.image, 1200) : getFullUrl(p),
+    width: p.width ?? p.dimensions?.width ?? 3,
+    height: p.height ?? p.dimensions?.height ?? 2,
+    optimized: !!p.image,
+    details: <PhotoDetails photo={p} href={hrefFor(p)} />,
+  });
+
+  const count = (
+    <span style={{ color: "#888", fontSize: 14 }}>
+      {photographs.length} {photographs.length === 1 ? "photo" : "photos"}
+    </span>
+  );
+
+  const photos = photographs.length > 0 ? (
+    <>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, margin: aside ? "0 0 16px" : "8px 0 20px" }}>
+        {count}
+        <ViewControls view={view} onView={setView} group={active?.value ?? "none"} onGroup={setGroup} groups={groupOptions} />
+      </div>
+      <Collection
+        sections={sections.map((s) => ({ label: s.label, items: s.items.map(toItem) }))}
+        view={view}
+        onOpen={setLightboxIndex}
+        compact={!!aside}
+        columns={aside
+          // Beside an info column: fewer, larger photos, and no third column for just two.
+          ? { xs: 2, sm: Math.min(3, Math.max(2, photographs.length)), md: 2, lg: Math.min(3, Math.max(2, photographs.length)) }
+          : { xs: 2, sm: 3, md: 4, lg: 5 }}
+      />
+    </>
+  ) : (
+    <p>{count}<br />No photos found in this album.</p>
+  );
 
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
@@ -44,17 +156,8 @@ export default function AlbumView({ albumData, currentPath, intro, aside, backHr
         ← {backLabel}
       </Link>
       {intro}
-      {!aside && (
-        <p style={{ color: "#888", fontSize: "14px", margin: "8px 0 24px" }}>
-          {photographs.length} {photographs.length === 1 ? "photo" : "photos"}
-        </p>
-      )}
 
       <style>{`
-        @keyframes photoFadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
         .album-split { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 24px; }
         @media (max-width: 899px) {
           .album-split { display: block; }
@@ -73,75 +176,14 @@ export default function AlbumView({ albumData, currentPath, intro, aside, backHr
         }
       `}</style>
 
-      {(() => {
-        const grid = photographs.length > 0 ? (
-        <Masonry
-          columns={aside
-            // Beside an info column: fewer, larger photos, and no third column for just two.
-            ? { xs: 2, sm: Math.min(3, Math.max(2, photographs.length)), md: 2, lg: Math.min(3, Math.max(2, photographs.length)) }
-            : { xs: 2, sm: 3, md: 4, lg: 5 }}
-          spacing={1}
-        >
-          {photographs.map((photo, i) => {
-            const thumb = getThumbnailUrl(photo);
-            const w = photo.width ?? photo.dimensions?.width ?? 3;
-            const h = photo.height ?? photo.dimensions?.height ?? 2;
-            return (
-              <div
-                key={photo._id}
-                style={{
-                  position: "relative", cursor: "pointer",
-                  borderRadius: "4px", overflow: "hidden",
-                  animation: "photoFadeIn 0.3s ease both",
-                  animationDelay: `${i * 50}ms`,
-                }}
-                onClick={() => setLightboxIndex(i)}
-              >
-                {photo.image ? (
-                  <Image src={thumb} alt={photo.title ?? ""} width={w} height={h}
-                    style={{ width: "100%", height: "auto", display: "block" }} />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={thumb} alt={photo.title ?? ""} width={w} height={h} loading="lazy"
-                    style={{ width: "100%", height: "auto", display: "block" }} />
-                )}
-                <div
-                  className="photo-overlay"
-                  style={{
-                    position: "absolute", bottom: 0, left: 0, right: 0,
-                    background: "rgba(0,0,0,0.55)", color: "white",
-                    padding: "6px 8px", display: "flex",
-                    justifyContent: "space-between", alignItems: "center",
-                    fontSize: "13px", opacity: 0, transition: "opacity 0.2s",
-                  }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = "1"; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = "0"; }}
-                >
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", paddingRight: 6 }}>
-                    {photo.title}
-                  </span>
-                  <Link
-                    href={hrefFor(photo)}
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ color: "white", display: "flex" }}
-                  >
-                    <Info style={{ fontSize: 18 }} />
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </Masonry>
+      {aside ? (
+        <div className="album-split">
+          <aside>{aside}</aside>
+          <div>{photos}</div>
+        </div>
       ) : (
-        <p>No photos found in this album.</p>
-      );
-        return aside ? (
-          <div className="album-split">
-            <aside>{aside}</aside>
-            <div>{grid}</div>
-          </div>
-        ) : grid;
-      })()}
+        photos
+      )}
 
       <Lightbox
         open={lightboxIndex >= 0}
@@ -152,7 +194,7 @@ export default function AlbumView({ albumData, currentPath, intro, aside, backHr
           buttons: [
             <button key="copy-link" type="button" title="Copy link to photo" className="yarl__button"
               onClick={() => {
-                const photo = photographs[lightboxIndex];
+                const photo = ordered[lightboxIndex];
                 if (photo) {
                   navigator.clipboard.writeText(`${window.location.origin}${hrefFor(photo)}`);
                   setSnackbarOpen(true);
@@ -162,9 +204,9 @@ export default function AlbumView({ albumData, currentPath, intro, aside, backHr
             >
               <InsertLink style={{ fontSize: 24 }} />
             </button>,
-            getSmugmugBuyUrl(photographs[lightboxIndex]?.sourceUrl ?? null) && <button key="buy" type="button" title="Buy print on SmugMug" className="yarl__button"
+            getSmugmugBuyUrl(ordered[lightboxIndex]?.sourceUrl ?? null) && <button key="buy" type="button" title="Buy print on SmugMug" className="yarl__button"
               onClick={() => {
-                const photo = photographs[lightboxIndex];
+                const photo = ordered[lightboxIndex];
                 const buyUrl = photo ? getSmugmugBuyUrl(photo.sourceUrl) : null;
                 if (buyUrl) window.open(buyUrl, "_blank", "noopener,noreferrer");
               }}
@@ -183,7 +225,7 @@ export default function AlbumView({ albumData, currentPath, intro, aside, backHr
         }}
         render={{
           slide: ({ slide }) => {
-            const p = photographs.find((ph) => getFullUrl(ph) === (slide as { src?: string }).src);
+            const p = ordered.find((ph) => getFullUrl(ph) === (slide as { src?: string }).src);
             return (
               <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%" }}>
                 {showCaptions && p && (
@@ -218,7 +260,7 @@ export default function AlbumView({ albumData, currentPath, intro, aside, backHr
             );
           },
         }}
-        slides={photographs.map((p) => ({ src: getFullUrl(p), alt: p.title }))}
+        slides={ordered.map((p) => ({ src: getFullUrl(p), alt: p.title }))}
       />
       <Snackbar
         open={snackbarOpen}

@@ -10,6 +10,7 @@ import type { FolderItem, FolderData, Photograph, AlbumData, PhotoData, SpeciesL
 import FolderView from "./FolderView";
 import AlbumView from "./AlbumView";
 import PhotoDetail from "./PhotoDetail";
+import { PHOTO_FIELDS } from "./utils";
 
 export default function PhotosSlugPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug: slugArr } = use(params);
@@ -71,22 +72,7 @@ export default function PhotosSlugPage({ params }: { params: Promise<{ slug: str
               "coverSourceUrl": coalesce(photographs[0]->sourceUrl, children[0]->photographs[0]->sourceUrl),
               "childCount": count(children),
             },
-            "photographs": photographs[]->{
-              _id,
-              title,
-              "slug": coalesce(slug.current, slug),
-              image { ..., asset-> { url, metadata { dimensions } } },
-              sourceUrl,
-              width,
-              height,
-              "dimensions": image.asset->metadata.dimensions,
-              shutterSpeed,
-              aperture,
-              focalLength,
-              cameraBody,
-              cameraLens,
-              captureDateTime
-            },
+            "photographs": photographs[]->{ ${PHOTO_FIELDS} },
             image { ..., asset-> { url, metadata { dimensions } } },
             sourceUrl,
             "dimensions": image.asset->metadata.dimensions,

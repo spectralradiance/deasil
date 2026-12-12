@@ -10,7 +10,7 @@ import { getPhotoDetailUrl } from "./utils";
 function MetaCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{
-      background: "var(--background, #f9f9f9)",
+      background: "rgba(128,128,128,0.08)",
       border: "1px solid rgba(128,128,128,0.15)",
       padding: "16px",
       borderRadius: "8px",

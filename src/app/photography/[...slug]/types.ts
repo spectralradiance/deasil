@@ -34,6 +34,9 @@ export type Photograph = {
   cameraBody?: string;
   cameraLens?: string;
   captureDateTime?: string;
+  caption?: string | null;
+  species?: SpeciesLink[] | null;
+  location?: LocationLink | null;
 };
 
 export type SpeciesLink = {

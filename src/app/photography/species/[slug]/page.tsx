@@ -247,6 +247,7 @@ export default function SpeciesPage({ params }: { params: Promise<{ slug: string
       backLabel="All species"
       photoHref={photoPath}
       aside={<SpeciesInfo species={species} />}
+      hideGroups={["species"]}
     />
   );
 }
