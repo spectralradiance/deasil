@@ -9,6 +9,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import { lightTheme, darkTheme } from "./theme";
 
 import AppBar from './AppBar';
+import PageTransitions from './components/PageTransitions';
 import { TocContext } from './TocContext';
 
 const baloo2 = Baloo_2({
@@ -89,6 +90,7 @@ export default function RootLayout({
           <ThemeProvider theme={mode === 'dark' ? darkTheme : lightTheme}>
             <CssBaseline />
             <AppBar />
+            <PageTransitions />
             {children}
           </ThemeProvider>
           </ThemeModeContext.Provider>

@@ -125,3 +125,15 @@ a {
 *::-webkit-scrollbar-thumb:hover {
   background-color: rgba(128, 128, 128, 0.7);
 }
+/* Page transitions (see components/PageTransitions.tsx): the old page fades out, then the new one
+   fades in. The header has its own view-transition-name, so it stays put. */
+@keyframes page-fade-out { to { opacity: 0; } }
+@keyframes page-fade-in { from { opacity: 0; } }
+::view-transition-old(root) { animation: page-fade-out 180ms ease-in both; }
+::view-transition-new(root) { animation: page-fade-in 260ms ease-out 160ms both; }
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

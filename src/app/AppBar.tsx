@@ -69,7 +69,7 @@ export default function AppBar() {
       <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
         <Box sx={{ width: '100%', maxWidth: 1200 }}>
           <Slide appear={false} direction="down" in={!isMobile || !trigger}>
-            <MuiAppBar position={isMobile ? 'fixed' : 'static'} sx={{ backgroundColor: 'background.default', boxShadow: 'none', borderBottom: '1px solid var(--foreground)' }}>
+            <MuiAppBar position={isMobile ? 'fixed' : 'static'} sx={{ backgroundColor: 'background.default', boxShadow: 'none', borderBottom: '1px solid var(--foreground)', viewTransitionName: 'site-header' }}>
             <Toolbar>
               <Typography variant="h6" component="div" sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, fontFamily: 'Baloo 2, cursive', fontSize: { xs: '1.2rem', sm: '1.5rem', md: '1.8rem' } }}>
                 <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
