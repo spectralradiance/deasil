@@ -375,8 +375,7 @@ function CategorySelect({ current, count, onPick }: CategoryNavProps) {
 // The album to hand to the floating player, if the item is one.
 function albumOf(item: Item): MusicAlbum | null {
   if (item.preview !== "bandcamp" || !item.bandcampAlbumId) return null;
-  const picture = pictureOf(item);
-  return { id: item.bandcampAlbumId, title: item.title, creator: item.creator, cover: picture?.large ?? picture?.src };
+  return { id: item.bandcampAlbumId, title: item.title, creator: item.creator, url: item.url };
 }
 
 // Open Library lists editions to borrow or buy. It doesn't match subtitles or editor credits.

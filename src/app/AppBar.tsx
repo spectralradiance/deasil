@@ -18,6 +18,7 @@ import ShellSvg from './ShellSvg';
 import Link from 'next/link';
 import { TocContext } from './TocContext';
 import SiteMenu from './SiteMenu';
+import { MusicButton } from './components/MusicPlayer';
 
 export default function AppBar() {
   const [logo, setLogo] = React.useState('shell');
@@ -68,6 +69,7 @@ export default function AppBar() {
                 </IconButton>
               )}
 
+              <MusicButton />
               <SiteMenu links={isMobile ? menuOptions : []} />
             </Toolbar>
             </MuiAppBar>

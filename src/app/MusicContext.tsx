@@ -1,43 +1,57 @@
-// The album in the floating player, shared by the whole site. Albums are started from the
-// inspirations page; the player itself is components/MusicPlayer.tsx.
+// The Bandcamp album that's on, shared by the whole site. Albums are started from the main menu
+// (SiteMenu.tsx) and the inspirations page; the player itself is components/MusicPlayer.tsx.
 
 "use client";
 
 import React from "react";
 
-export type MusicAlbum = { id: string; title: string; creator: string; /** Picture address */ cover?: string };
+export type MusicAlbum = {
+  /** Bandcamp's number for it */
+  id: string;
+  title: string;
+  creator: string;
+  /** Its page on Bandcamp */
+  url?: string | null;
+};
 
 const MusicContext = React.createContext<{
   album: MusicAlbum | null;
-  /** Whether the floating button is opened up to show the player. */
-  expanded: boolean;
-  setExpanded: (expanded: boolean) => void;
-  /** Shows the player and starts the album, replacing any other. If it's already loaded it carries on. */
+  /** Whether the floating player is in view. It goes on playing out of view. */
+  shown: boolean;
+  setShown: (shown: boolean) => void;
+  /** Whether the player is shrunk to its bar. */
+  small: boolean;
+  setSmall: (small: boolean) => void;
+  /** Opens up the player and starts the album, replacing any other. If it's already loaded it carries on. */
   playAlbum: (album: MusicAlbum) => void;
   stop: () => void;
-}>({ album: null, expanded: false, setExpanded: () => {}, playAlbum: () => {}, stop: () => {} });
+}>({ album: null, shown: false, setShown: () => {}, small: false, setSmall: () => {}, playAlbum: () => {}, stop: () => {} });
 
 export const useMusic = () => React.useContext(MusicContext);
 
 export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [album, setAlbum] = React.useState<MusicAlbum | null>(null);
-  const [expanded, setExpanded] = React.useState(false);
+  const [shown, setShown] = React.useState(false);
+  const [small, setSmall] = React.useState(false);
 
   const value = React.useMemo(
     () => ({
       album,
-      expanded,
-      setExpanded,
+      shown,
+      setShown,
+      small,
+      setSmall,
       playAlbum: (next: MusicAlbum) => {
         setAlbum(next);
-        setExpanded(true);
+        setShown(true);
+        setSmall(false);
       },
       stop: () => {
         setAlbum(null);
-        setExpanded(false);
+        setShown(false);
       },
     }),
-    [album, expanded],
+    [album, shown, small],
   );
   return <MusicContext.Provider value={value}>{children}</MusicContext.Provider>;
 }

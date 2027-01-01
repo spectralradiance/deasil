@@ -23,7 +23,7 @@ const selectSx = { fontSize: '0.875rem', '& .MuiSelect-select': { py: 0.5 } };
 export default function ListenControls({ bookRef }: { bookRef: React.RefObject<HTMLElement | null> }) {
   const speech = useSpeech(() => bookRef.current);
   const { supported, status, error, voices, voice, rate } = speech;
-  const { album } = useMusic();
+  const { album, shown } = useMusic();
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const [scrolledPast, setScrolledPast] = React.useState(false);
 
@@ -74,8 +74,8 @@ export default function ListenControls({ bookRef }: { bookRef: React.RefObject<H
             position: 'fixed',
             left: '50%',
             transform: 'translateX(-50%)',
-            // Above the music button where there isn't room beside it
-            bottom: album ? { xs: 88, md: 16 } : 16,
+            // Above the music player's bar, which there isn't room beside
+            bottom: album && shown ? 64 : 16,
             zIndex: 1001,
             width: 'max-content',
             maxWidth: 'calc(100vw - 16px)',
