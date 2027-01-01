@@ -18,6 +18,14 @@ export const ALBUM_DESCRIPTIONS: Record<string, { wikipedia: string } | { text: 
   // Celestial Lineage
   "734137787": { wikipedia: "Celestial Lineage" },
 
+  // coast/range/arc//
+  "1933838016": { text: "Long, slow ambient pieces named for mountains and snowfields, among them Black Tusk, Stave Peak and Brohm Ridge. It first came out in 2011; this is the remastered second edition, with one more track." },
+  // Depths
+  "914761087": { text: "Three tracks in about 24 minutes from the Rapid City, South Dakota atmospheric black metal band." },
+  // Patterns in Mythology
+  "1178565694": { text: "The fifth full-length by Falls of Rauros, where black metal meets folk and rock melody. The band describes its themes as humanity's repeated failures, the rejection of human myth, and the uncertainty that follows." },
+  // ...And Again into the Light
+  "4026905151": { text: "Black metal with violin, cello, banjo and pedal steel, recorded by Austin Lunn between 2018 and 2020. He dedicated it to everyone who refuses to give up and keeps struggling for light and beauty in this world." },
   // In Turmoil
   "3589489578": { text: "Blackened crust and hardcore from Berlin. The album gathers the band's out-of-print tape releases from 2012 to 2014, including their first demo and two splits, remastered and joined by one new track." },
   // FEZ OST

@@ -1,6 +1,6 @@
 // Find a picture for everything on the inspirations page and record its address and size in
 // src/app/inspirations/images.json. The pictures themselves stay where they are hosted.
-// Rerun after adding items in Sanity or books.json; an item without a picture shows as a blank tile.
+// Rerun after adding items in Sanity, books.json or other.json; an item without a picture shows as a blank tile.
 //
 //   node scripts/inspirations/fetch-images.mjs         # items that have no picture yet
 //   node scripts/inspirations/fetch-images.mjs --all   # look everything up again
@@ -31,6 +31,12 @@ const PICKED = {
   'Unweaving the Rainbow': openLibrary(99719),
   // The 2.0 re-release poster; the original's shows a nude figure
   'Ghost in the Shell': { src: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx4672-NFXxVPGXSZQB.png' },
+  // AniList doesn't find it by its English title
+  'Nausicaä of the Valley of the Wind': { src: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx572-ZE3kHBA6U0X1.jpg' },
+  // Open Library only has a placeholder for it
+  'Sacred Nature': { src: 'https://images1.penguinrandomhouse.com/cover/9780593319437' },
+  // No picture on Wikipedia; the poster on the film's own site
+  'Seed: The Untold Story': { src: 'https://images.squarespace-cdn.com/content/v1/577f53c6414fb5b2350d52c7/1480709063418-SEZCY4O0J7QTM70B8TFI/image-asset.png' },
   'White Tomb': coverArt('204f3932-69fc-3b83-a95b-64767796df5f'),
   'Mammal': coverArt('9d6aedcf-234c-446d-8978-f80d83046f89'),
   'Of Dirt': coverArt('c55536e5-7062-41a8-9638-cea59e7aa23f'),
@@ -72,14 +78,16 @@ async function wikipedia({ title, url, wikipediaTitle }) {
 async function find(item) {
   if (item.cover) return openLibrary(item.cover);
   if (PICKED[item.title]) return PICKED[item.title];
-  if (item.preview === 'bandcamp') return bandcamp(item.bandcampAlbumId);
+  if (item.bandcampAlbumId) return bandcamp(item.bandcampAlbumId);
   if (item.tags.includes('anime')) return anilist(item);
   return wikipedia(item);
 }
 
 const { result } = await (await get(`${SANITY}?query=${encodeURIComponent(QUERY)}`)).json();
 const books = JSON.parse(await readFile(path.join(DIR, 'books.json'), 'utf8'));
-const items = [...result, ...books.map(b => ({ ...b, _id: `book:${b.title}` }))];
+const others = JSON.parse(await readFile(path.join(DIR, 'other.json'), 'utf8'));
+const hidden = JSON.parse(await readFile(path.join(DIR, 'hidden.json'), 'utf8'));
+const items = [...result.filter(i => !hidden.includes(i._id)), ...books.map(b => ({ ...b, _id: `book:${b.title}` })), ...others.map(o => ({ ...o, _id: `other:${o.title}` }))];
 
 // Keep what an earlier run found, so one failed request doesn't lose a picture
 const images = JSON.parse(await readFile(OUT, 'utf8').catch(() => '{}'));

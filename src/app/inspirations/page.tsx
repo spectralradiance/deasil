@@ -1,6 +1,7 @@
 // Films, shows, books and albums that inspired the site, from the `inspiration` documents in
-// Sanity (games there are left out), plus the books in books.json. Ported from the Media List
-// in mcdev.
+// Sanity (games there are left out, and the ids in hidden.json, which are off the page's theme of
+// spiritual ecology), plus the books in books.json and the films, shows and albums
+// in other.json. Ported from the Media List in mcdev.
 //
 // A book with a Project Gutenberg edition (scripts/library/books.json) can be read at
 // /library/<slug> or downloaded; any other book links to a search for a copy. In books.json,
@@ -35,6 +36,8 @@ import ViewControls, { useStoredState, VIEW_MODES } from "../components/collecti
 import { epubUrl, type BookInfo } from "../library/types";
 import { ALBUM_DESCRIPTIONS } from "./albumDescriptions";
 import localBooks from "./books.json";
+import localOthers from "./other.json";
+import hidden from "./hidden.json";
 import images from "./images.json";
 
 type Item = {
@@ -52,15 +55,18 @@ type Item = {
   edition?: BookInfo;
 };
 
-type LocalBook = Pick<Item, "title" | "creator" | "year" | "tags" | "description"> & {
-  /** Open Library cover id, for fetch-images.mjs. */
-  cover: number;
+type LocalItem = Pick<Item, "title" | "creator" | "year" | "tags" | "description"> & {
+  /** Books: Open Library cover id, for fetch-images.mjs. */
+  cover?: number;
   wikipediaTitle?: string;
+  /** Albums: the Bandcamp page and album id. */
+  url?: string;
+  bandcampAlbumId?: string;
   slug?: string;
 };
 
 const QUERY = `
-  *[_type == "inspiration" && defined(title) && !("game" in coalesce(tags, []))] {
+  *[_type == "inspiration" && defined(title) && !("game" in coalesce(tags, [])) && !(_id in $hidden)] {
     _id, title,
     "creator": coalesce(creator, ""),
     "year": coalesce(year, 0),
@@ -98,8 +104,7 @@ const CATEGORIES: Category[] = [
     ["Science", "science"],
     ["Free to read", FREE_TO_READ],
   ]),
-  ...category("Films", "film", tagged("film")),
-  ...category("Shows", "tv", (i) => !i.tags.includes("film") && (i.tags.includes("tv") || i.tags.includes("anime"))),
+  ...category("Films & shows", "film", (i) => ["film", "tv", "anime"].some((t) => i.tags.includes(t))),
   ...category("Music", "music", tagged("music"), [
     ["Electronic", "electronica"],
     ["Metal", "metal"],
@@ -108,19 +113,20 @@ const CATEGORIES: Category[] = [
 
 const muted = "var(--muted)";
 
-// The Sanity items and the local books as one list, each book with its Gutenberg edition if any.
-function withBooks(inspirations: Item[], editions: BookInfo[]): Item[] {
-  const books = (localBooks as LocalBook[]).map(({ title, creator, year, tags, description, slug, wikipediaTitle }): Item => ({
+// The Sanity items and the local ones as one list, each book with its Gutenberg edition if any.
+function withLocal(inspirations: Item[], editions: BookInfo[]): Item[] {
+  const toItem = (kind: string) => ({ title, creator, year, tags, description, slug, wikipediaTitle, url, bandcampAlbumId }: LocalItem): Item => ({
     title, creator, year, tags, description,
-    _id: `book:${title}`,
-    url: null,
-    preview: "wikipedia",
+    _id: `${kind}:${title}`,
+    url: url ?? null,
+    preview: bandcampAlbumId ? "bandcamp" : "wikipedia",
     wikipediaTitle: wikipediaTitle ?? null,
-    bandcampAlbumId: null,
+    bandcampAlbumId: bandcampAlbumId ?? null,
     note: null,
-    edition: editions.find((e) => e.slug === slug),
-  }));
-  return [...inspirations.map((i) => ({ ...i, edition: editions.find((e) => e.inspiration === i._id) })), ...books].map(
+    edition: slug ? editions.find((e) => e.slug === slug) : undefined,
+  });
+  const local = [...(localBooks as LocalItem[]).map(toItem("book")), ...(localOthers as LocalItem[]).map(toItem("other"))];
+  return [...inspirations.map((i) => ({ ...i, edition: editions.find((e) => e.inspiration === i._id) })), ...local].map(
     (i) => (i.edition ? { ...i, tags: [...i.tags, FREE_TO_READ] } : i),
   );
 }
@@ -183,7 +189,8 @@ const hashOf = (c: Category) => `#tags=${c.tags.map(encodeURIComponent).join(","
 function readHash(): Category {
   const m = /^#tags=([^&]*)$/.exec(window.location.hash);
   if (!m) return ALL;
-  const tags = m[1].split(",").map(decodeURIComponent);
+  // Shows used to have a category of their own, #tags=tv.
+  const tags = m[1].split(",").map(decodeURIComponent).map((t) => (t === "tv" ? "film" : t));
   return (
     CATEGORIES.find((c) => c.parent && tags.includes(c.tags[1])) ??
     KINDS.find((c) => tags.includes(c.tags[0])) ??
@@ -332,7 +339,7 @@ function albumOf(item: Item): MusicAlbum | null {
 // Open Library lists editions to borrow or buy. It doesn't match subtitles or editor credits.
 function findCopyUrl({ title, creator }: Item) {
   const author = creator.replace(/^edited by |, with .*$|\s*\(.*\)$/g, "");
-  return `https://openlibrary.org/search?${new URLSearchParams({ title: title.split(":")[0], author })}`;
+  return `https://openlibrary.org/search?${new URLSearchParams({ title: title.split(":")[0], ...(author !== "Unknown" && { author }) })}`;
 }
 
 function BookLinks({ item }: { item: Item }) {
@@ -463,8 +470,8 @@ export default function InspirationsPage() {
     const editions = fetch("/library/index.json")
       .then((r): Promise<BookInfo[]> => (r.ok ? r.json() : Promise.reject()))
       .catch((): BookInfo[] => []);
-    Promise.all([client.fetch<Item[]>(QUERY), editions])
-      .then(([inspirations, books]) => setItems(withBooks(inspirations, books)))
+    Promise.all([client.fetch<Item[]>(QUERY, { hidden }), editions])
+      .then(([inspirations, books]) => setItems(withLocal(inspirations, books)))
       .catch(() => setFailed(true));
   }, []);
 
