@@ -6,8 +6,6 @@
 import { useState, useMemo } from 'react';
 import { Box, Divider, IconButton, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import DonutLargeIcon from '@mui/icons-material/DonutLarge';
-import TrackChangesIcon from '@mui/icons-material/TrackChanges';
 import {
   AstroClock, AstroView, ZODIAC_DATA, PlanetaryPositionsTable, ElementModalitySummary, AspectsTable,
   signElement, signModality, useElementColors,
@@ -19,17 +17,18 @@ import { clockBoxSx, infoPanelSx, infoPanelContentSx } from '../lib/sundial-layo
 interface Props {
   time: Date;
   use24h: boolean;
+  infoOpen: boolean;
+  onInfoOpenChange: (open: boolean) => void;
 }
 
-export default function AstroClockSection({ time, use24h }: Props) {
+export default function AstroClockSection({ time, use24h, infoOpen, onInfoOpenChange }: Props) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
-  const [infoOpen, setInfoOpen] = useState(false);
   const [view, setView] = useState<AstroView>('wheel');
   const elementColors = useElementColors();
 
   const [y, mo, d] = [time.getFullYear(), time.getMonth(), time.getDate()];
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const sunLon = useMemo(() => calcPlanetLongitudes(time).Sun, [y, mo, d]);
+  // Not cached by day: the Sun moves about a degree daily and can change sign mid-day
+  const sunLon = calcPlanetLongitudes(time).Sun;
   const currentIdx    = Math.floor(sunLon / 30) % 12;
   const degInSign      = Math.floor(sunLon % 30);
   const minutesInSign  = Math.floor(((sunLon % 30) - degInSign) * 60);
@@ -39,7 +38,7 @@ export default function AstroClockSection({ time, use24h }: Props) {
   const occurrences = useMemo(
     () => ZODIAC_DATA.map((_, i) => getZodiacSignOccurrence(i, time)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [y, mo, d],
+    [y, mo, d, currentIdx],
   );
 
   const phases: PhaseRowData[] = ZODIAC_DATA.map((sign, i) => {
@@ -61,7 +60,7 @@ export default function AstroClockSection({ time, use24h }: Props) {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, width: { xs: '100%', md: 'fit-content' } }}>
-      <Box sx={clockBoxSx()} onClick={() => setInfoOpen(true)} style={{ cursor: 'pointer' }}>
+      <Box sx={clockBoxSx()} onClick={() => onInfoOpenChange(true)} style={{ cursor: 'pointer' }}>
         {/* View switch — overlaid on the clock, so it must not also open the info panel */}
         <ToggleButtonGroup
           size="small"
@@ -69,16 +68,16 @@ export default function AstroClockSection({ time, use24h }: Props) {
           value={view}
           onChange={(e, next: AstroView | null) => { e.stopPropagation(); if (next) setView(next); }}
           onClick={(e) => e.stopPropagation()}
-          sx={{ position: 'absolute', top: 0, left: 0, zIndex: 1, opacity: 0.75, '&:hover': { opacity: 1 } }}
+          sx={{ position: 'absolute', top: 0, left: 0, zIndex: 1, '& .MuiToggleButton-root': { px: 1.25, py: 0.25, textTransform: 'none' } }}
         >
           <ToggleButton value="wheel" aria-label="Wheel chart">
             <Tooltip title="Wheel — all bodies on one band, with aspect lines">
-              <TrackChangesIcon fontSize="small" />
+              <span>Wheel</span>
             </Tooltip>
           </ToggleButton>
-          <ToggleButton value="rings" aria-label="Concentric rings">
+          <ToggleButton value="rings" aria-label="Rings chart">
             <Tooltip title="Rings — one orbit ring per body, Earth at center">
-              <DonutLargeIcon fontSize="small" />
+              <span>Rings</span>
             </Tooltip>
           </ToggleButton>
         </ToggleButtonGroup>
@@ -86,13 +85,13 @@ export default function AstroClockSection({ time, use24h }: Props) {
           date={time}
           view={view}
           activeIconIndex={displayIdx}
-          onSignClick={(i) => { setSelectedIdx(prev => prev === i ? null : i); setInfoOpen(true); }}
+          onSignClick={(i) => { setSelectedIdx(prev => prev === i ? null : i); onInfoOpenChange(true); }}
         />
       </Box>
       <Box sx={infoPanelSx(infoOpen)}>
         <Box sx={infoPanelContentSx(infoOpen)}>
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 0.5 }}>
-            <IconButton size="small" onClick={() => { setInfoOpen(false); setSelectedIdx(null); }} title="Close">
+            <IconButton size="small" onClick={() => { onInfoOpenChange(false); setSelectedIdx(null); }} title="Close">
               <CloseIcon fontSize="small" />
             </IconButton>
           </Box>

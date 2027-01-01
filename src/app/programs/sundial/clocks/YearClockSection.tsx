@@ -13,13 +13,14 @@ import { clockBoxSx, infoPanelSx, infoPanelContentSx } from '../lib/sundial-layo
 interface Props {
   time: Date;
   use24h: boolean;
+  infoOpen: boolean;
+  onInfoOpenChange: (open: boolean) => void;
 }
 
 const SEASON_BY_SABBAT_IDX = ['Autumn', 'Winter', 'Winter', 'Spring', 'Spring', 'Summer', 'Summer', 'Autumn'];
 
-export default function YearClockSection({ time, use24h }: Props) {
+export default function YearClockSection({ time, use24h, infoOpen, onInfoOpenChange }: Props) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
-  const [infoOpen, setInfoOpen] = useState(false);
 
   const [y, mo, d] = [time.getFullYear(), time.getMonth(), time.getDate()];
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -47,17 +48,17 @@ export default function YearClockSection({ time, use24h }: Props) {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, width: { xs: '100%', md: 'fit-content' } }}>
-      <Box sx={clockBoxSx()} onClick={() => setInfoOpen(true)} style={{ cursor: 'pointer' }}>
+      <Box sx={clockBoxSx()} onClick={() => onInfoOpenChange(true)} style={{ cursor: 'pointer' }}>
         <YearClock
           date={time}
           activeIconIndex={displayIdx}
-          onIconClick={(i) => { setSelectedIdx(prev => prev === i ? null : i); setInfoOpen(true); }}
+          onIconClick={(i) => { setSelectedIdx(prev => prev === i ? null : i); onInfoOpenChange(true); }}
         />
       </Box>
       <Box sx={infoPanelSx(infoOpen)}>
         <Box sx={infoPanelContentSx(infoOpen)}>
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 0.5 }}>
-            <IconButton size="small" onClick={() => { setInfoOpen(false); setSelectedIdx(null); }} title="Close">
+            <IconButton size="small" onClick={() => { onInfoOpenChange(false); setSelectedIdx(null); }} title="Close">
               <CloseIcon fontSize="small" />
             </IconButton>
           </Box>

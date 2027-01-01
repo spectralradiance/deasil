@@ -1,17 +1,23 @@
 // Manages shared state (time, location, display prefs) and composes the clock sections and dialogs.
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Box } from '@mui/material';
 import { calcSunTimes } from './lib/astro';
 import { lookupTimezone } from './lib/sundial-geo';
 import CalendarDialog from './dialogs/CalendarDialog';
 import LocationDialog from './dialogs/LocationDialog';
 import SundialTimestamp from './SundialTimestamp';
+import SundialStickyBar from './SundialStickyBar';
 import DailyClockSection from './clocks/DailyClockSection';
 import MoonClockSection from './clocks/MoonClockSection';
 import YearClockSection from './clocks/YearClockSection';
 import AstroClockSection from './clocks/AstroClockSection';
+
+const CLOCKS = ['daily', 'moon', 'year', 'astro'] as const;
+type ClockKey = typeof CLOCKS[number];
+const panelsAll = (open: boolean) =>
+  Object.fromEntries(CLOCKS.map(k => [k, open])) as Record<ClockKey, boolean>;
 
 export default function SundialPage() {
   const [time, setTime]     = useState(new Date());
@@ -22,6 +28,38 @@ export default function SundialPage() {
   const [timezone, setTimezone]         = useState('');
   const [use24h, setUse24h]             = useState(false);
   const [useDMY, setUseDMY]             = useState(false);
+
+  const [panels, setPanels]             = useState(() => panelsAll(false));
+  const timestampRef = useRef<HTMLDivElement>(null);
+  const clocksRef    = useRef<HTMLDivElement>(null);
+
+  const allPanelsOpen = CLOCKS.every(k => panels[k]);
+  const panelProps = (key: ClockKey) => ({
+    infoOpen: panels[key],
+    onInfoOpenChange: (open: boolean) => setPanels(p => ({ ...p, [key]: open })),
+  });
+
+  // On narrow screens the panels open below their clocks and push the page down, so the clock
+  // being looked at is held in place until the panels have finished sliding.
+  const held = useRef<{ clock: Element; top: number } | null>(null);
+  const toggleAllPanels = () => {
+    const clock = Array.from(clocksRef.current?.children ?? [])
+      .find(el => el.getBoundingClientRect().bottom > window.innerHeight / 3);
+    held.current = clock ? { clock, top: clock.getBoundingClientRect().top } : null;
+    setPanels(panelsAll(!allPanelsOpen));
+  };
+  useLayoutEffect(() => {
+    if (!held.current) return;
+    const { clock, top } = held.current;
+    held.current = null;
+    const start = performance.now();
+    let id = requestAnimationFrame(function hold() {
+      window.scrollBy(0, clock.getBoundingClientRect().top - top);
+      // A little longer than the panels' 0.45s transition
+      if (performance.now() - start < 600) id = requestAnimationFrame(hold);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [panels]);
 
   // Load persisted coords immediately; geolocation will overwrite with live position
   useEffect(() => {
@@ -46,11 +84,14 @@ export default function SundialPage() {
     }
   }, [coords, timezone]);
 
-  // Tick every millisecond for smooth hand movement; stops when paused
+  // Tick once per frame for smooth hand movement; stops when paused
   useEffect(() => {
     if (paused) return;
-    const id = setInterval(() => setTime(new Date()), 1);
-    return () => clearInterval(id);
+    let id = requestAnimationFrame(function tick() {
+      setTime(new Date());
+      id = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(id);
   }, [paused]);
 
   // Request geolocation once for sunrise/sunset calculation
@@ -88,9 +129,19 @@ export default function SundialPage() {
         paused={paused}
         coords={coords}
         timezone={timezone}
+        timeRef={timestampRef}
         onPauseToggle={() => setPaused(p => !p)}
         onCalendarOpen={() => setCalendarOpen(true)}
         onLocationOpen={() => setLocationOpen(true)}
+      />
+
+      <SundialStickyBar
+        time={time}
+        use24h={use24h}
+        useDMY={useDMY}
+        timestampRef={timestampRef}
+        panelsOpen={allPanelsOpen}
+        onPanelsToggle={toggleAllPanels}
       />
 
       <CalendarDialog
@@ -112,10 +163,12 @@ export default function SundialPage() {
         onClose={() => setLocationOpen(false)}
       />
 
-      <DailyClockSection time={time} sunTimes={sunTimes} use24h={use24h} coords={coords} />
-      <MoonClockSection  time={time} use24h={use24h} />
-      <YearClockSection  time={time} use24h={use24h} />
-      <AstroClockSection time={time} use24h={use24h} />
+      <Box ref={clocksRef} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: '100%' }}>
+        <DailyClockSection time={time} sunTimes={sunTimes} use24h={use24h} coords={coords} {...panelProps('daily')} />
+        <MoonClockSection  time={time} use24h={use24h} {...panelProps('moon')} />
+        <YearClockSection  time={time} use24h={use24h} {...panelProps('year')} />
+        <AstroClockSection time={time} use24h={use24h} {...panelProps('astro')} />
+      </Box>
     </Box>
   );
 }

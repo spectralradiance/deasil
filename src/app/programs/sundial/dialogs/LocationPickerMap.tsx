@@ -117,7 +117,7 @@ export default function LocationPickerMap({ lat, lon, onChange }: Props) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           maxZoom={19} className={isDark ? 'leaflet-tiles-dark' : undefined}
         />
-        <Marker position={[lat, lon]} icon={makePin(isDark ? '#90caf9' : '#1976d2')} />
+        <Marker position={[lat, lon]} icon={makePin('var(--marker)')} />
         <ClickHandler onChange={onChange} />
         <MapController target={flyTarget} />
       </MapContainer>

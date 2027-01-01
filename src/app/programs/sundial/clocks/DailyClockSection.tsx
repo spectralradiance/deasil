@@ -23,13 +23,14 @@ interface Props {
   sunTimes: SunTimes;
   use24h: boolean;
   coords: { lat: number; lon: number } | null;
+  infoOpen: boolean;
+  onInfoOpenChange: (open: boolean) => void;
 }
 
 const EVENT_KEYS = ['sunrise', 'solarNoon', 'sunset', 'solarMidnight'] as const;
 
-export default function DailyClockSection({ time, sunTimes, use24h, coords }: Props) {
+export default function DailyClockSection({ time, sunTimes, use24h, coords, infoOpen, onInfoOpenChange }: Props) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
-  const [infoOpen, setInfoOpen] = useState(false);
 
   const year  = time.getFullYear().toString();
   const month = (time.getMonth() + 1).toString().padStart(2, '0');
@@ -82,19 +83,19 @@ export default function DailyClockSection({ time, sunTimes, use24h, coords }: Pr
 
   return (
     <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, width: { xs: '100%', md: 'fit-content' } }}>
-      <Box sx={clockBoxSx()} onClick={() => setInfoOpen(true)} style={{ cursor: 'pointer' }}>
+      <Box sx={clockBoxSx()} onClick={() => onInfoOpenChange(true)} style={{ cursor: 'pointer' }}>
         <DailyClock
           date={time}
           sunrise={sunTimes.sunrise}
           sunset={sunTimes.sunset}
           activeIconIndex={displayIdx}
-          onIconClick={(i) => { setSelectedIdx(prev => prev === i ? null : i); setInfoOpen(true); }}
+          onIconClick={(i) => { setSelectedIdx(prev => prev === i ? null : i); onInfoOpenChange(true); }}
         />
       </Box>
       <Box sx={infoPanelSx(infoOpen)}>
         <Box sx={infoPanelContentSx(infoOpen)}>
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 0.5 }}>
-            <IconButton size="small" onClick={() => { setInfoOpen(false); setSelectedIdx(null); }} title="Close">
+            <IconButton size="small" onClick={() => { onInfoOpenChange(false); setSelectedIdx(null); }} title="Close">
               <CloseIcon fontSize="small" />
             </IconButton>
           </Box>
