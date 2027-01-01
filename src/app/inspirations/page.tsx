@@ -1,11 +1,15 @@
-// Films, shows, books and albums that inspired the site, from the `inspiration` documents in
+// Articles, podcasts, films, shows, books and albums that inspired the site, from the `inspiration` documents in
 // Sanity (games there are left out, and the ids in hidden.json, which are off the page's theme of
-// spiritual ecology), plus the books in books.json and the films, shows and albums
-// in other.json. Ported from the Media List in mcdev.
+// spiritual ecology), plus the books in books.json, the films, shows and albums
+// in other.json, and the articles and podcasts in articles.json and podcasts.json. Ported from the Media List in mcdev.
 //
 // A book with a Project Gutenberg edition (scripts/library/books.json) can be read at
 // /library/<slug> or downloaded; any other book links to a search for a copy. In books.json,
 // `cover` is an Open Library cover id and `slug` names the Gutenberg edition.
+//
+// Articles and podcasts link to where they were first published, or to the author's or publisher's own
+// page, never to a copy; `source` is that place's name. Newer books link to their publisher the same way.
+// Podcasts are tagged `show` or `episode`.
 //
 // Shown as masonry, a grid or rows, like the photo pages, with pictures from images.json
 // (scripts/inspirations/fetch-images.mjs). Opening an item shows its description: the intro of
@@ -35,8 +39,10 @@ import Collection, { type CollectionItem, type ViewMode } from "../components/co
 import ViewControls, { useStoredState, VIEW_MODES } from "../components/collection/ViewControls";
 import { epubUrl, type BookInfo } from "../library/types";
 import { ALBUM_DESCRIPTIONS } from "./albumDescriptions";
+import localArticles from "./articles.json";
 import localBooks from "./books.json";
 import localOthers from "./other.json";
+import localPodcasts from "./podcasts.json";
 import hidden from "./hidden.json";
 import images from "./images.json";
 
@@ -47,6 +53,8 @@ type Item = {
   year: number;
   tags: string[];
   url: string | null;
+  /** Whose page `url` is, to name in the link. */
+  source?: string;
   preview: "wikipedia" | "bandcamp" | "none";
   wikipediaTitle: string | null;
   bandcampAlbumId: string | null;
@@ -58,9 +66,12 @@ type Item = {
 type LocalItem = Pick<Item, "title" | "creator" | "year" | "tags" | "description"> & {
   /** Books: Open Library cover id, for fetch-images.mjs. */
   cover?: number;
+  /** Address of a picture, for fetch-images.mjs. */
+  picture?: string;
   wikipediaTitle?: string;
-  /** Albums: the Bandcamp page and album id. */
+  /** Articles, podcasts and books: the original. Albums: the Bandcamp page. */
   url?: string;
+  source?: string;
   bandcampAlbumId?: string;
   slug?: string;
 };
@@ -96,6 +107,16 @@ function category(label: string, tag: string, has: Category["has"], children: [l
 const ALL: Category = { label: "All", tags: [], has: () => true };
 const CATEGORIES: Category[] = [
   ALL,
+  ...category("Articles", "article", tagged("article"), [
+    ["Kinship", "kinship"],
+    ["Place", "place"],
+    ["The sacred", "sacred"],
+    ["Time", "time"],
+  ]),
+  ...category("Podcasts", "podcast", tagged("podcast"), [
+    ["Shows", "show"],
+    ["Episodes", "episode"],
+  ]),
   ...category("Books", "book", tagged("book"), [
     ["Ecology", "ecology"],
     ["Mythology", "myth"],
@@ -115,8 +136,8 @@ const muted = "var(--muted)";
 
 // The Sanity items and the local ones as one list, each book with its Gutenberg edition if any.
 function withLocal(inspirations: Item[], editions: BookInfo[]): Item[] {
-  const toItem = (kind: string) => ({ title, creator, year, tags, description, slug, wikipediaTitle, url, bandcampAlbumId }: LocalItem): Item => ({
-    title, creator, year, tags, description,
+  const toItem = (kind: string) => ({ title, creator, year, tags, description, slug, wikipediaTitle, url, source, bandcampAlbumId }: LocalItem): Item => ({
+    title, creator, year, tags, description, source,
     _id: `${kind}:${title}`,
     url: url ?? null,
     preview: bandcampAlbumId ? "bandcamp" : "wikipedia",
@@ -125,7 +146,12 @@ function withLocal(inspirations: Item[], editions: BookInfo[]): Item[] {
     note: null,
     edition: slug ? editions.find((e) => e.slug === slug) : undefined,
   });
-  const local = [...(localBooks as LocalItem[]).map(toItem("book")), ...(localOthers as LocalItem[]).map(toItem("other"))];
+  const local = [
+    ...(localArticles as LocalItem[]).map(toItem("article")),
+    ...(localPodcasts as LocalItem[]).map(toItem("podcast")),
+    ...(localBooks as LocalItem[]).map(toItem("book")),
+    ...(localOthers as LocalItem[]).map(toItem("other")),
+  ];
   return [...inspirations.map((i) => ({ ...i, edition: editions.find((e) => e.inspiration === i._id) })), ...local].map(
     (i) => (i.edition ? { ...i, tags: [...i.tags, FREE_TO_READ] } : i),
   );
@@ -368,6 +394,13 @@ function BookLinks({ item }: { item: Item }) {
   );
 }
 
+/** What the link to an item's own page says. */
+function linkLabel({ tags, url, source }: Item) {
+  if (source) return tags.includes("article") ? `Read it at ${source}` : tags.includes("podcast") ? `Listen at ${source}` : source;
+  if (tags.includes("music")) return "Bandcamp";
+  return url && /wikipedia\.org/.test(url) ? "Wikipedia" : "More";
+}
+
 // An item's title, description and links: beside its picture in rows view, and in the dialog.
 function Details({ item, summary, onMore, onPlay }: {
   item: Item;
@@ -418,7 +451,7 @@ function Details({ item, summary, onMore, onPlay }: {
           rel="noreferrer"
           style={{ display: "inline-block", marginTop: "0.75rem", color }}
         >
-          {album ? "Bandcamp" : /wikipedia\.org/.test(item.url) ? "Wikipedia" : "More"} ⤤
+          {linkLabel(item)} ⤤
         </a>
       )}
     </div>
@@ -512,6 +545,8 @@ export default function InspirationsPage() {
       width: picture?.width ?? 300,
       height: picture?.height ?? 300,
       optimized: false,
+      // Covers carry their own titles; a picture from an article doesn't.
+      captions: item.tags.includes("article") || item.tags.includes("podcast") || !picture ? "always" : undefined,
       details: view === "rows" && <Details item={item} summary={summaryOf(item)} onMore={() => setOpenId(item._id)} />,
     };
   };
@@ -525,7 +560,8 @@ export default function InspirationsPage() {
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "2rem 1rem" }}>
       <h1 style={{ marginBottom: "0.5rem" }}>Inspirations</h1>
       <p style={{ opacity: 0.65, marginBottom: "2rem", textAlign: "center", maxWidth: 480 }}>
-        Films, shows, books and albums that shaped this place. Many of the books can be read here.
+        Articles, podcasts, books, films and albums that shaped this place. Many of the books can be read here,
+        and articles and podcasts open where they were published.
       </p>
       {failed && <p style={{ opacity: 0.65 }}>The list couldn&apos;t be loaded.</p>}
       {items && (

@@ -1,12 +1,13 @@
 // Find a picture for everything on the inspirations page and record its address and size in
 // src/app/inspirations/images.json. The pictures themselves stay where they are hosted.
-// Rerun after adding items in Sanity, books.json or other.json; an item without a picture shows as a blank tile.
+// Rerun after adding items in Sanity or any of the JSON lists there; an item without a picture shows as a blank tile.
 //
 //   node scripts/inspirations/fetch-images.mjs         # items that have no picture yet
 //   node scripts/inspirations/fetch-images.mjs --all   # look everything up again
 //
-// Albums use their Bandcamp art, books an Open Library cover, anime its AniList poster, and the
-// rest their Wikipedia image.
+// An item's own `picture` comes first. Albums use their Bandcamp art, books an Open Library cover, anime
+// its AniList poster, articles and podcasts the preview picture their page names, and the rest their
+// Wikipedia image.
 
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -75,19 +76,41 @@ async function wikipedia({ title, url, wikipediaTitle }) {
   return src && { src: src.split('?')[0] };
 }
 
+// WordPress keeps a copy of each big upload that fits in 1024 x 1024, with its size in the name
+async function smaller(src) {
+  if (!/\/uploads\/.*\.jpe?g$/i.test(src)) return src;
+  const { width, height } = await sharp(Buffer.from(await (await get(src)).arrayBuffer())).metadata();
+  const scale = 1024 / Math.max(width, height);
+  if (scale >= 1) return src;
+  const copy = src.replace(/(?:-scaled)?(\.jpe?g)$/i, `-${Math.round(width * scale)}x${Math.round(height * scale)}$1`);
+  return get(copy).then(() => copy, () => src);
+}
+
+// The picture a page offers for link previews, smaller where the host can resize it
+async function preview({ url }) {
+  const html = await (await get(url)).text();
+  const tag = html.match(/<meta[^>]+property=["']og:image["'][^>]*>/i)?.[0];
+  const src = tag?.match(/content=["']([^"']+)/i)?.[1].replace(/&amp;/g, '&').replace(/^http:/, 'https:');
+  return src && { src: await smaller(src.replace('format=1500w', 'format=750w')) };
+}
+
 async function find(item) {
+  if (item.picture) return { src: item.picture };
   if (item.cover) return openLibrary(item.cover);
   if (PICKED[item.title]) return PICKED[item.title];
+  if (item.tags.includes('article') || item.tags.includes('podcast')) return preview(item);
   if (item.bandcampAlbumId) return bandcamp(item.bandcampAlbumId);
   if (item.tags.includes('anime')) return anilist(item);
   return wikipedia(item);
 }
 
 const { result } = await (await get(`${SANITY}?query=${encodeURIComponent(QUERY)}`)).json();
-const books = JSON.parse(await readFile(path.join(DIR, 'books.json'), 'utf8'));
-const others = JSON.parse(await readFile(path.join(DIR, 'other.json'), 'utf8'));
+// The start of an item's id, as page.tsx makes it, and the list it's for
+const LISTS = { article: 'articles.json', podcast: 'podcasts.json', book: 'books.json', other: 'other.json' };
+const local = (await Promise.all(Object.entries(LISTS).map(async ([kind, file]) =>
+  JSON.parse(await readFile(path.join(DIR, file), 'utf8')).map(i => ({ ...i, _id: `${kind}:${i.title}` }))))).flat();
 const hidden = JSON.parse(await readFile(path.join(DIR, 'hidden.json'), 'utf8'));
-const items = [...result.filter(i => !hidden.includes(i._id)), ...books.map(b => ({ ...b, _id: `book:${b.title}` })), ...others.map(o => ({ ...o, _id: `other:${o.title}` }))];
+const items = [...result.filter(i => !hidden.includes(i._id)), ...local];
 
 // Keep what an earlier run found, so one failed request doesn't lose a picture
 const images = JSON.parse(await readFile(OUT, 'utf8').catch(() => '{}'));

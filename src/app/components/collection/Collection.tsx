@@ -25,6 +25,8 @@ export type CollectionItem = {
   height: number;
   /** false for images next/image can't optimise (hotlinked from elsewhere). */
   optimized?: boolean;
+  /** Masonry title bar for this item, if it differs from the collection's. */
+  captions?: "hover" | "always";
   /** The right-hand column in rows view. */
   details?: React.ReactNode;
 };
@@ -50,6 +52,9 @@ type Props = {
 };
 
 const muted = "var(--muted)";
+
+const ONE_LINE: React.CSSProperties = { textOverflow: "ellipsis", whiteSpace: "nowrap" };
+const TWO_LINES: React.CSSProperties = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", lineHeight: 1.3 };
 
 function Img({ item, src, sizes, style, onSize }: { item: CollectionItem; src: string; sizes: string; style: React.CSSProperties; onSize?: (w: number, h: number) => void }) {
   const onLoad = onSize ? (e: React.SyntheticEvent<HTMLImageElement>) => onSize(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight) : undefined;
@@ -100,10 +105,10 @@ function MasonryLayout({ items, offset, onOpen, columns, captions }: LayoutProps
         <div key={item.id} className="collection-tile" style={{ borderRadius: captions === "always" ? 8 : 4, overflow: "hidden", animationDelay: `${Math.min(i, 20) * 40}ms` }}>
           <Opener item={item} onClick={opener(onOpen, offset + i)} style={{ position: "relative" }}>
             <Img item={item} src={item.thumb} sizes="(max-width: 600px) 50vw, 25vw" style={{ width: "100%", height: "auto", display: "block" }} />
-            <div className={`collection-caption ${captions}`}>
+            <div className={`collection-caption ${item.captions ?? captions}`}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: captions === "always" ? 600 : 400 }}>{item.title}</div>
-                {captions === "always" && item.subtitle && <div style={{ fontSize: 12, color: "#ccc" }}>{item.subtitle}</div>}
+                <div style={{ overflow: "hidden", ...(item.captions ? TWO_LINES : ONE_LINE), fontWeight: (item.captions ?? captions) === "always" ? 600 : 400 }}>{item.title}</div>
+                {(item.captions ?? captions) === "always" && item.subtitle && <div style={{ fontSize: 12, color: "#ccc" }}>{item.subtitle}</div>}
               </div>
               {onOpen && item.href && (
                 <Link href={item.href} onClick={(e) => e.stopPropagation()} style={{ color: "white", fontSize: 12, textDecoration: "none", flexShrink: 0 }}>
