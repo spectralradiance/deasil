@@ -71,7 +71,7 @@ export default function PhotosPage() {
         {!loading && folders.length > 0 && <ViewControls view={view} onView={setView} />}
       </div>
       {loading ? (
-        <p>Loading...</p>
+        <p className="loading">Loading...</p>
       ) : (
         <Collection
           sections={folders.map((f) => ({ label: f.title, items: f.children.map(folderToItem) }))}

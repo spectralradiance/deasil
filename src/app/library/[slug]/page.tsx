@@ -76,7 +76,7 @@ export default function BookPage() {
       </Box>
     );
   }
-  if (!book) return <Box sx={{ p: 4, textAlign: 'center', opacity: 0.65 }}>Loading…</Box>;
+  if (!book) return <Box className="loading" sx={{ p: 4, textAlign: 'center', opacity: 0.65 }}>Loading…</Box>;
 
   const { meta } = book;
 
@@ -84,7 +84,7 @@ export default function BookPage() {
     <Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 10, sm: 4 } }}>
       <BookContents toc={meta.toc} />
       <Box sx={{ maxWidth: 760, mx: 'auto' }}>
-        <Box sx={{ mb: 4, pb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+        <Box data-reveal sx={{ mb: 4, pb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
           <Typography variant="body2" sx={{ mb: 1 }}>
             <Link href={BOOKS} style={{ opacity: 0.65 }}>← Books</Link>
           </Typography>
@@ -103,7 +103,7 @@ export default function BookPage() {
           <ListenControls key={slug} bookRef={bookRef} />
         </Box>
         <style>{book.css}</style>
-        <div ref={bookRef} className="gutenberg-book" dangerouslySetInnerHTML={html} />
+        <div ref={bookRef} className="gutenberg-book rise-in" dangerouslySetInnerHTML={html} />
       </Box>
     </Box>
   );

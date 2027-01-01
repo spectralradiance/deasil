@@ -94,7 +94,7 @@ function formatDate(iso: string) {
 function MonthStrip({ counts }: { counts: number[] }) {
   const max = Math.max(1, ...counts);
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 3 }} aria-label="Months photographed">
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 3 }} data-reveal-children aria-label="Months photographed">
       {counts.map((n, i) => (
         <div key={i} title={`${MONTH_NAMES[i]}: ${n} ${n === 1 ? "photo" : "photos"}`} style={{ textAlign: "center" }}>
           <div
@@ -227,7 +227,7 @@ export default function SpeciesPage({ params }: { params: Promise<{ slug: string
   }, [slug]);
 
   if (loading) {
-    return <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}><p>Loading...</p></main>;
+    return <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}><p className="loading">Loading...</p></main>;
   }
 
   if (!species) {

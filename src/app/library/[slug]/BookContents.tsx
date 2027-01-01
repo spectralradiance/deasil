@@ -164,7 +164,7 @@ export default function BookContents({ toc }: { toc: TocEntry[] }) {
         transform: panelOpen ? 'translateY(0)' : 'translateY(-12px)',
         opacity: panelOpen ? 1 : 0,
         pointerEvents: panelOpen ? 'auto' : 'none',
-        transition: 'transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.35s',
+        transition: 'transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.35s, top 225ms ease-out',
       }}>
         {list}
       </Box>

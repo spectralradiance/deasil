@@ -137,7 +137,7 @@ export default function PlacesIndexPage() {
       <h1 style={{ margin: "0 0 12px 0" }}>Places</h1>
       <Link href="/photography" style={{ ...link, fontSize: "14px", display: "inline-block" }}>← Back to Photos</Link>
 
-      {loading && <p>Loading...</p>}
+      {loading && <p className="loading">Loading...</p>}
       {error && <p style={{ color: "var(--muted)" }}>Couldn&apos;t load places right now.</p>}
       {!loading && !error && regions.length === 0 && <p style={{ color: "var(--muted)" }}>No places yet.</p>}
       {!loading && regions.length > 0 && (

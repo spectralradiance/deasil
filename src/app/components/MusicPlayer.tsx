@@ -1,6 +1,7 @@
 // Bandcamp's own player in a bar under the main menu while an album is on. The button beside the
 // menu (MusicButton) opens and closes the bar. Closing it only takes away its height: removing the
-// iframe, or changing its src, would stop the music.
+// iframe, or changing its src, would stop the music. With no album the bar stays, closed and empty,
+// so that it can slide open for the first one and closed when the music is stopped.
 //
 // The bar stays at the top of the window as the page scrolls. What else is pinned there sits below
 // it, by the --music-bar variable, which is its height while it's open.
@@ -14,7 +15,7 @@ import IconButton from "@mui/material/IconButton";
 import AlbumIcon from "@mui/icons-material/Album";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
-import { useMusic, type MusicAlbum } from "../MusicContext";
+import { useMusic } from "../MusicContext";
 
 /** The height of Bandcamp's player without its list of songs. */
 const HEIGHT = 120;
@@ -30,6 +31,7 @@ export function MusicButton() {
       aria-expanded={shown}
       aria-label={label}
       title={`${label} (${album.title} by ${album.creator})`}
+      className="music-disc"
       sx={{ color: "primary.main" }}
     >
       <AlbumIcon />
@@ -37,16 +39,20 @@ export function MusicButton() {
   );
 }
 
-function Bar({ album, belowHeader }: { album: MusicAlbum; belowHeader: boolean }) {
-  const { shown, setShown, stop } = useMusic();
-  // Fixed when the album loads, as the player's colors are in its src. The bar keeps to them.
+/** `belowHeader`: the header is pinned to the top of the window, as on phones when scrolling up. */
+export default function MusicBar({ belowHeader }: { belowHeader: boolean }) {
+  const { album, shown, setShown, stop } = useMusic();
+  // Fixed when an album loads, as the player's colors are in its src. The bar keeps to them.
   const darkNow = useTheme().palette.mode === "dark";
-  const [dark] = useState(darkNow);
+  const [look, setLook] = useState({ id: "", dark: darkNow });
+  if (album && look.id !== album.id) setLook({ id: album.id, dark: darkNow });
+  else if (!album && look.id) setLook({ ...look, id: "" });
+  const { dark } = look;
   // "facebook.com=1" makes the player start by itself, which is how Bandcamp's Facebook shares
   // behave. It is undocumented and the only way to start it from outside; if Bandcamp drops it,
   // the album still loads here and waits for its own play button. Bandcamp's slimmer players
   // (size=small) don't do this, and can't skip songs.
-  const src =
+  const src = album &&
     `https://bandcamp.com/EmbeddedPlayer/album=${album.id}/size=large/artwork=small/tracklist=false/` +
     (dark ? "bgcol=333333/linkcol=ffffff/" : "bgcol=ffffff/linkcol=0687f5/") +
     "facebook.com=1/";
@@ -62,6 +68,7 @@ function Bar({ album, belowHeader }: { album: MusicAlbum; belowHeader: boolean }
     <Box
       role="region"
       aria-label="Music player"
+      className="music-bar"
       sx={{
         position: "sticky",
         // The header on phones, with its border. It's shorter in landscape.
@@ -83,13 +90,19 @@ function Bar({ album, belowHeader }: { album: MusicAlbum; belowHeader: boolean }
       }}
     >
       <Box sx={{ display: "flex", justifyContent: "space-between", height: HEIGHT, borderBottom: "1px solid rgba(128,128,128,0.4)" }}>
-        <iframe
-          title={`${album.title} by ${album.creator} on Bandcamp`}
-          src={src}
-          allow="autoplay"
-          // 700px is as wide as the player gets
-          style={{ display: "block", border: 0, flex: "1 1 0", minWidth: 0, maxWidth: 700, height: "100%" }}
-        />
+        {/* 700px is as wide as the player gets */}
+        <Box sx={{ flex: "1 1 0", minWidth: 0, maxWidth: 700 }}>
+          {album && src && (
+            <iframe
+              key={album.id}
+              className="rise-in"
+              title={`${album.title} by ${album.creator} on Bandcamp`}
+              src={src}
+              allow="autoplay"
+              style={{ display: "block", border: 0, width: "100%", height: "100%" }}
+            />
+          )}
+        </Box>
         <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "space-evenly", px: { xs: 0, sm: 1.5 } }}>
           <IconButton color="inherit" onClick={stop} aria-label="Stop and close" title="Stop and close">
             <CloseIcon fontSize="small" />
@@ -102,10 +115,4 @@ function Bar({ album, belowHeader }: { album: MusicAlbum; belowHeader: boolean }
       </Box>
     </Box>
   );
-}
-
-/** `belowHeader`: the header is pinned to the top of the window, as on phones when scrolling up. */
-export default function MusicBar({ belowHeader }: { belowHeader: boolean }) {
-  const { album } = useMusic();
-  return album && <Bar key={album.id} album={album} belowHeader={belowHeader} />;
 }

@@ -58,7 +58,7 @@ export default function WritingPage() {
       <Typography variant="h4" component="h1" gutterBottom>
         Writing
       </Typography>
-      <Box sx={{ width: '100%', maxWidth: 1200, display: 'flex', flexWrap: 'wrap', gap: 3, justifyContent: 'space-between', mt: 2 }}>
+      <Box data-reveal-children sx={{ width: '100%', maxWidth: 1200, display: 'flex', flexWrap: 'wrap', gap: 3, justifyContent: 'space-between', mt: 2 }}>
         {articles.map((article) => (
           <Card key={article._id} elevation={0} sx={{ width: 380, borderRadius: 0, bgcolor: 'transparent', backgroundImage: 'none', boxShadow: 'none' }}>
             <Link href={`/writing/${article.slug.current}`} passHref>

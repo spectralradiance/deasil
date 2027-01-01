@@ -163,7 +163,7 @@ export default function SundialPage() {
         onClose={() => setLocationOpen(false)}
       />
 
-      <Box ref={clocksRef} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: '100%' }}>
+      <Box ref={clocksRef} data-reveal-children sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: '100%' }}>
         <DailyClockSection time={time} sunTimes={sunTimes} use24h={use24h} coords={coords} {...panelProps('daily')} />
         <MoonClockSection  time={time} use24h={use24h} {...panelProps('moon')} />
         <YearClockSection  time={time} use24h={use24h} {...panelProps('year')} />

@@ -328,8 +328,9 @@ function CategoryMenu({ current, count, onPick }: CategoryNavProps) {
         flex: "0 0 170px",
         position: "sticky",
         top: "calc(24px + var(--music-bar, 0px))",
-        "& a": { display: "flex", justifyContent: "space-between", py: "5px", color: "inherit", textDecoration: "none" },
-        "& a:hover": { textDecoration: "underline" },
+        "& a": { display: "flex", justifyContent: "space-between", py: "5px", color: "inherit", textDecoration: "none", transition: "translate 200ms, color 200ms" },
+        transition: "top 225ms ease-out",
+        "& a:hover": { textDecoration: "underline", translate: "4px 0" },
         "& a[aria-current]": { color: "primary.main", fontWeight: 600 },
       }}
     >
@@ -454,7 +455,7 @@ function Details({ item, summary, onTag, cut }: {
         </div>
       )}
       {item.note && <p style={{ marginTop: 0, whiteSpace: "pre-line" }}>{item.note}</p>}
-      {summary.status === "loading" && <p style={{ color: muted, margin: 0 }}>Loading summary…</p>}
+      {summary.status === "loading" && <p className="loading" style={{ color: muted, margin: 0 }}>Loading summary…</p>}
       {summary.status === "error" && <p style={{ color: muted, margin: 0 }}>{summary.text}</p>}
       {summary.status === "ok" && (
         // 8em is the five lines it's cut to
@@ -513,6 +514,7 @@ function ItemPanel({ item, narrow, onClose, ...details }: {
     <Box
       role="region"
       aria-label={item.title}
+      data-still // it slides out as a whole
       sx={{ position: "relative", display: "flex", gap: 3, p: narrow ? 1.5 : 2.5, pr: narrow ? 1.5 : 6, borderRadius: narrow ? 0 : 1.5, bgcolor: "rgba(128,128,128,0.12)" }}
     >
       {!narrow && picture && (

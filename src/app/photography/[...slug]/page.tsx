@@ -107,7 +107,7 @@ export default function PhotosSlugPage({ params }: { params: Promise<{ slug: str
   }, [fullSlug]);
 
   if (loading) {
-    return <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}><p>Loading...</p></main>;
+    return <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}><p className="loading">Loading...</p></main>;
   }
 
   if (pageType === "folder" && folderData)

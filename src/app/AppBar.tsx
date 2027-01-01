@@ -48,7 +48,7 @@ export default function AppBar() {
             <Toolbar>
               <Typography variant="h6" component="div" sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, fontFamily: 'Baloo 2, cursive', fontSize: { xs: '1.2rem', sm: '1.5rem', md: '1.8rem' } }}>
                 <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', marginRight: 8, color: 'var(--foreground)', cursor: 'pointer' }} onClick={handleLogoToggle}>
+                  <span className="logo-mark" style={{ display: 'flex', alignItems: 'center', marginRight: 8, color: 'var(--foreground)', cursor: 'pointer' }} onClick={handleLogoToggle}>
                     {logo === 'sol' ? <SolSvg style={{ width: 40, height: 40 }} /> : <ShellSvg style={{ width: 40, height: 40 }} />}
                   </span>
                   Deasil

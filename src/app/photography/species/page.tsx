@@ -127,7 +127,7 @@ export default function SpeciesIndexPage() {
         ← Back to Photos
       </Link>
 
-      {loading && <p>Loading...</p>}
+      {loading && <p className="loading">Loading...</p>}
       {error && <p style={{ color: "var(--muted)" }}>Couldn&apos;t load species right now.</p>}
       {!loading && !error && items.length === 0 && <p style={{ color: "var(--muted)" }}>No species yet.</p>}
       {!loading && items.length > 0 && (

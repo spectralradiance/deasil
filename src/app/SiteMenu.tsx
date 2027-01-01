@@ -92,7 +92,7 @@ export default function SiteMenu({ links }: { links: { label: string; href: stri
 
   return (
     <>
-      <IconButton ref={buttonRef} size="large" edge="end" color="inherit"
+      <IconButton ref={buttonRef} className="menu-button" size="large" edge="end" color="inherit"
         aria-label="menu" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
         sx={{ '&:hover': { backgroundColor: 'transparent' }, '&:active': { backgroundColor: 'transparent' } }}
       >

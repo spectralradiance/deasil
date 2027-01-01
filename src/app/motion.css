@@ -1,0 +1,89 @@
+/* The site's motion, besides what comes into view (components/Motion.tsx) and page changes
+   (globals.css). Deasil means sunwise, so whatever turns here turns clockwise. */
+
+@property --sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes sunwise { to { rotate: 360deg; } }
+@keyframes sweep { to { --sweep: 390deg; } }
+@keyframes pop-in { from { opacity: 0; scale: 0.4; } }
+@keyframes rise-in { from { opacity: 0; translate: 0 16px; } }
+@keyframes drop-in { from { opacity: 0; translate: 0 -8px; } }
+@keyframes breathe { 50% { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- Header ---- */
+  .logo-mark svg { animation: pop-in 350ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+  a:hover > .logo-mark { animation: sunwise 900ms cubic-bezier(0.4, 0, 0.2, 1); }
+
+  .MuiAppBar-root .MuiButton-root::after {
+    content: '';
+    position: absolute;
+    inset: auto 8px 4px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--primary);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .MuiAppBar-root .MuiButton-root:is(:hover, :focus-visible)::after { scale: 1 1; }
+
+  .menu-button svg { transition: rotate 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .menu-button[aria-expanded='true'] svg { rotate: 90deg; }
+
+  /* A record, turning while an album is on */
+  .music-disc { animation: pop-in 350ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .music-disc svg { animation: sunwise 3.2s linear infinite; }
+
+  /* ---- Buttons and links ---- */
+  .MuiButton-root, .MuiIconButton-root, .MuiFab-root, .MuiChip-clickable, .MuiToggleButton-root { transform-origin: center; }
+  .MuiIconButton-root, .MuiFab-root {
+    transition: background-color 150ms, color 200ms, box-shadow 200ms, scale 200ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .MuiChip-clickable { transition: background-color 200ms, border-color 200ms, scale 200ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .MuiIconButton-root:hover, .MuiFab-root:hover, .MuiChip-clickable:hover { scale: 1.07; }
+  .MuiIconButton-root:active, .MuiFab-root:active, .MuiButton-root:active, .MuiChip-clickable:active, .MuiToggleButton-root:active { scale: 0.94; }
+
+  /* An underline that draws itself */
+  p a:not(.gutenberg-book *), main > a, main nav > a {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  p a:not(.gutenberg-book *):is(:hover, :focus-visible), main > a:is(:hover, :focus-visible), main nav > a:is(:hover, :focus-visible) {
+    background-size: 100% 1px;
+  }
+
+  /* ---- Cards and pictures ---- */
+  .card-link { transition: translate 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .card-link:is(:hover, :focus-visible) { translate: 6px 0; }
+  .card-icon { transition: rotate 500ms cubic-bezier(0.3, 1.4, 0.5, 1), scale 500ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .card-link:is(:hover, :focus-visible) .card-icon { rotate: 15deg; scale: 1.12; }
+
+  .MuiCardActionArea-root { overflow: hidden; }
+  .collection-tile :is([role='button'], a) img, .MuiCardActionArea-root img { transition: scale 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .collection-tile :is([role='button'], a):is(:hover, :focus-visible) img, .MuiCardActionArea-root:is(:hover, :focus-visible) img { scale: 1.05; }
+
+  /* ---- Menus and bars ---- */
+  .MuiPopover-paper > .MuiList-root > * { animation: drop-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .MuiPopover-paper > .MuiList-root > :nth-child(2) { animation-delay: 30ms; }
+  .MuiPopover-paper > .MuiList-root > :nth-child(3) { animation-delay: 60ms; }
+  .MuiPopover-paper > .MuiList-root > :nth-child(4) { animation-delay: 90ms; }
+  .MuiPopover-paper > .MuiList-root > :nth-child(5) { animation-delay: 120ms; }
+  .MuiPopover-paper > .MuiList-root > :nth-child(n + 6) { animation-delay: 150ms; }
+
+  .rise-in { animation: rise-in 300ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .loading { animation: breathe 1.6s ease-in-out infinite; }
+}
+
+/* ---- Changing theme: the new one sweeps round like the shadow on a sundial (see layout.tsx) ---- */
+html[data-sweep] :is(header.MuiAppBar-root, .music-bar) { view-transition-name: none !important; }
+html[data-sweep]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html[data-sweep]::view-transition-new(root) {
+  animation: sweep 750ms cubic-bezier(0.4, 0, 0.3, 1) both;
+  mix-blend-mode: normal;
+  mask-image: conic-gradient(#000 calc(var(--sweep) - 30deg), transparent var(--sweep));
+}

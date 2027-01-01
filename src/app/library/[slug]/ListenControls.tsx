@@ -53,6 +53,7 @@ export default function ListenControls({ bookRef }: { bookRef: React.RefObject<H
 
       {stopped && scrolledPast && (
         <Fab
+          className="rise-in"
           size="small"
           onClick={speech.start}
           aria-label="Listen from here"
@@ -65,6 +66,7 @@ export default function ListenControls({ bookRef }: { bookRef: React.RefObject<H
 
       {!stopped && (
         <Paper
+          className="rise-in"
           elevation={8}
           role="region"
           aria-label="Read aloud"

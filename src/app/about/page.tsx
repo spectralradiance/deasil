@@ -26,7 +26,7 @@ const sections = [
 export default function AboutPage() {
   return (
     <Box component="main" sx={{ maxWidth: 640, mx: 'auto', px: 2, pt: { xs: 4, sm: 6 }, pb: { xs: 6, sm: 10 } }}>
-      <SolSvg style={{ width: 72, height: 72, color: 'var(--primary)' }} />
+      <SolSvg data-reveal style={{ width: 72, height: 72, color: 'var(--primary)' }} />
       <Typography variant="h4" component="h1" sx={{ mt: 2, mb: 2 }}>
         About Deasil
       </Typography>
@@ -35,7 +35,7 @@ export default function AboutPage() {
         meaning shapes the way they live in it.
       </Typography>
       {sections.map(({ title, text }) => (
-        <Box component="section" key={title} sx={{ mt: 5 }}>
+        <Box component="section" data-reveal key={title} sx={{ mt: 5 }}>
           <Typography variant="h6" component="h2" gutterBottom>{title}</Typography>
           <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>{text}</Typography>
         </Box>

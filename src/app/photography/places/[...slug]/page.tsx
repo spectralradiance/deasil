@@ -73,7 +73,7 @@ export default function PlacePage({ params }: { params: Promise<{ slug: string[]
   }, [slug]);
 
   if (loading) {
-    return <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}><p>Loading...</p></main>;
+    return <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}><p className="loading">Loading...</p></main>;
   }
 
   if (!place) {

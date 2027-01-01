@@ -150,7 +150,7 @@ const opener = (onOpen: Props["onOpen"], index: number) => (onOpen ? () => onOpe
 
 function MasonryLayout({ items, offset, onOpen, openId, columns, captions }: LayoutProps & { columns: NonNullable<Props["columns"]>; captions: NonNullable<Props["captions"]> }) {
   const tiles = items.map((item, i) => (
-        <div key={item.id} className="collection-tile" style={{ borderRadius: captions === "always" ? 8 : 4, overflow: "hidden", animationDelay: `${Math.min(i, 20) * 40}ms` }}>
+        <div key={item.id} className="collection-tile" style={{ borderRadius: captions === "always" ? 8 : 4, overflow: "hidden" }}>
           <Opener item={item} onClick={opener(onOpen, offset + i)} expanded={expandedOf(item, openId)} style={{ position: "relative" }}>
             <Img item={item} src={item.thumb} sizes="(max-width: 600px) 50vw, 25vw" style={{ width: "100%", height: "auto", display: "block" }} />
             <div className={`collection-caption ${item.captions ?? captions}`}>
@@ -204,14 +204,14 @@ function GridLayout({ items, offset, onOpen, openId, compact, fit }: LayoutProps
     <div style={{ display: "grid", gridAutoFlow: "dense", gridTemplateColumns: `repeat(auto-fill, minmax(${compact ? 130 : 160}px, 1fr))`, gap: "18px 12px" }}>
       {items.map((item, i) => (
         <Fragment key={item.id}>
-        <div className="collection-tile" style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}>
+        <div className="collection-tile">
           <Opener
             item={item}
             onClick={opener(onOpen, offset + i)}
             expanded={expandedOf(item, openId)}
             style={{
               position: "relative", aspectRatio: "1 / 1", borderRadius: 6, overflow: "hidden", background: "rgba(128,128,128,0.15)",
-              ...(expandedOf(item, openId) && { boxShadow: "0 0 0 2px var(--primary)" }),
+              transition: "box-shadow 200ms", boxShadow: expandedOf(item, openId) ? "0 0 0 2px var(--primary)" : "0 0 0 0 transparent",
             }}
           >
             {item.thumb ? (
@@ -246,7 +246,7 @@ function RowsLayout({ items, offset, onOpen, rowHeight }: LayoutProps & { rowHei
   return (
     <div>
       {items.map((item, i) => (
-        <div key={item.id} className="collection-row collection-tile" style={{ animationDelay: `${Math.min(i, 10) * 50}ms` }}>
+        <div key={item.id} className="collection-row collection-tile">
           {/* Sized to a common height, so portrait photos leave the details beside them rather than a gap. */}
           <Opener item={item} onClick={opener(onOpen, offset + i)} style={{ flexBasis: Math.round(rowHeight * (ratios[item.id] ?? item.width / item.height)) }}>
             <Img
@@ -277,8 +277,6 @@ export default function Collection({ sections, view, onOpen, openId, columns = {
   return (
     <div>
       <style>{`
-        @keyframes collectionFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-        .collection-tile { animation: collectionFadeIn 0.3s ease both; }
         .collection-wide { grid-column: 1 / -1; }
         .collection-caption {
           position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between;
@@ -294,7 +292,7 @@ export default function Collection({ sections, view, onOpen, openId, columns = {
           display: flex; gap: 32px; align-items: flex-start;
           padding: 28px 0; border-top: 1px solid rgba(128,128,128,0.25);
         }
-        .collection-row > :first-child { flex: 0 1 auto; max-width: 62%; }
+        .collection-row > :first-child { flex: 0 1 auto; max-width: 62%; overflow: hidden; border-radius: 4px; }
         .collection-row-details { flex: 1 1 240px; min-width: 0; padding-top: 4px; }
         .collection-row:first-child { border-top: none; padding-top: 0; }
         @media (max-width: 700px) {

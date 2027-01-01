@@ -86,7 +86,7 @@ export default async function AuthorPage({ params }: { params: { slug: string } 
           )}
         </Box>
       )}
-      <Box sx={{ width: "100%", maxWidth: 1200, display: "flex", flexWrap: "wrap", gap: 3, justifyContent: "center" }}>
+      <Box data-reveal-children sx={{ width: "100%", maxWidth: 1200, display: "flex", flexWrap: "wrap", gap: 3, justifyContent: "center" }}>
         {posts.map((article) => (
           <Card key={article._id} sx={{ width: 380, borderRadius: 0 }}>
             <Link href={`/writing/${article.slug.current}`} passHref>

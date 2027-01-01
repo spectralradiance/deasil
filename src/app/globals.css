@@ -155,7 +155,7 @@ a {
 
 /* AppBar button hover effect */
 .MuiButton-root {
-  transition: color 0.3s cubic-bezier(.4,2,.6,1) !important;
+  transition: color 0.3s cubic-bezier(.4,2,.6,1), background-color 0.25s, border-color 0.25s, scale 0.2s !important;
   font-size: 1.15rem !important;
 }
 /* Contained buttons carry their own contrasting text on a filled background;
