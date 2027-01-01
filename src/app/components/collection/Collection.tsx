@@ -4,10 +4,13 @@
 
 "use client";
 
-import { useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Masonry from "@mui/lab/Masonry";
+import Collapse from "@mui/material/Collapse";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 export type ViewMode = "masonry" | "grid" | "rows";
 
@@ -31,6 +34,8 @@ export type CollectionItem = {
   fit?: "cover" | "contain";
   /** The right-hand column in rows view. */
   details?: React.ReactNode;
+  /** Grid and masonry: slides out under the item while it's the collection's `openId`. */
+  panel?: React.ReactNode;
 };
 
 /** A titled group. With href, the title links to the group's own page. */
@@ -49,6 +54,8 @@ type Props = {
   view: ViewMode;
   /** Called with the item's position across all sections, in display order (e.g. a lightbox). */
   onOpen?: (index: number) => void;
+  /** The item whose panel is out. */
+  openId?: string | null;
   /** Masonry columns per breakpoint. */
   columns?: { xs: number; sm: number; md: number; lg: number };
   /** Narrower space (beside a side column): smaller grid tiles. */
@@ -80,7 +87,7 @@ function Img({ item, src, sizes, style, onSize }: { item: CollectionItem; src: s
 }
 
 /** The image area: opens the lightbox when there is one, else links to the item's page. */
-function Opener({ item, onClick, style, children }: { item: CollectionItem; onClick?: () => void; style?: React.CSSProperties; children: React.ReactNode }) {
+function Opener({ item, onClick, expanded, style, children }: { item: CollectionItem; onClick?: () => void; expanded?: boolean; style?: React.CSSProperties; children: React.ReactNode }) {
   if (onClick) {
     const onKeyDown = (e: React.KeyboardEvent) => {
       if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
@@ -88,7 +95,7 @@ function Opener({ item, onClick, style, children }: { item: CollectionItem; onCl
       onClick();
     };
     return (
-      <div role="button" tabIndex={0} aria-label={item.title} style={{ ...style, cursor: "pointer" }} onClick={onClick} onKeyDown={onKeyDown}>
+      <div role="button" tabIndex={0} aria-label={item.title} aria-expanded={expanded} style={{ ...style, cursor: "pointer" }} onClick={onClick} onKeyDown={onKeyDown}>
         {children}
       </div>
     );
@@ -105,15 +112,43 @@ function Title({ item }: { item: CollectionItem }) {
   );
 }
 
-type LayoutProps = { items: CollectionItem[]; offset: number; onOpen?: Props["onOpen"] };
+/** Brings a panel that has just slid out into view, without losing the item it belongs to. */
+function reveal(panel: HTMLElement, tile: Element | null) {
+  const top = (tile ?? panel).getBoundingClientRect().top - 80; // clear of the header on phones
+  const below = panel.getBoundingClientRect().bottom + 16 - window.innerHeight;
+  const by = top < 0 ? top : Math.min(Math.max(below, 0), top);
+  if (!by) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollBy({ top: by, behavior: still ? "auto" : "smooth" });
+}
+
+/** An item's panel. Off the page while it's closed. */
+function Panel({ item, open, className }: { item: CollectionItem; open: boolean; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  if (!item.panel) return null;
+  return (
+    <Collapse
+      ref={ref}
+      in={open}
+      timeout={260}
+      unmountOnExit
+      className={className}
+      onEntered={() => ref.current && reveal(ref.current, ref.current.closest(".collection-tile") ?? ref.current.previousElementSibling)}
+      sx={{ "@media (prefers-reduced-motion: reduce)": { transition: "none" } }}
+    >
+      {item.panel}
+    </Collapse>
+  );
+}
+
+type LayoutProps = { items: CollectionItem[]; offset: number; onOpen?: Props["onOpen"]; openId?: Props["openId"] };
+const expandedOf = (item: CollectionItem, openId: Props["openId"]) => (item.panel ? item.id === openId : undefined);
 const opener = (onOpen: Props["onOpen"], index: number) => (onOpen ? () => onOpen(index) : undefined);
 
-function MasonryLayout({ items, offset, onOpen, columns, captions }: LayoutProps & { columns: NonNullable<Props["columns"]>; captions: NonNullable<Props["captions"]> }) {
-  return (
-    <Masonry columns={columns} spacing={captions === "always" ? 2 : 1} sx={{ m: 0 }}>
-      {items.map((item, i) => (
+function MasonryLayout({ items, offset, onOpen, openId, columns, captions }: LayoutProps & { columns: NonNullable<Props["columns"]>; captions: NonNullable<Props["captions"]> }) {
+  const tiles = items.map((item, i) => (
         <div key={item.id} className="collection-tile" style={{ borderRadius: captions === "always" ? 8 : 4, overflow: "hidden", animationDelay: `${Math.min(i, 20) * 40}ms` }}>
-          <Opener item={item} onClick={opener(onOpen, offset + i)} style={{ position: "relative" }}>
+          <Opener item={item} onClick={opener(onOpen, offset + i)} expanded={expandedOf(item, openId)} style={{ position: "relative" }}>
             <Img item={item} src={item.thumb} sizes="(max-width: 600px) 50vw, 25vw" style={{ width: "100%", height: "auto", display: "block" }} />
             <div className={`collection-caption ${item.captions ?? captions}`}>
               <div style={{ minWidth: 0 }}>
@@ -127,21 +162,54 @@ function MasonryLayout({ items, offset, onOpen, columns, captions }: LayoutProps
               )}
             </div>
           </Opener>
+          <Panel item={item} open={item.id === openId} />
         </div>
+  ));
+  const spacing = captions === "always" ? 2 : 1;
+  if (items.some((item) => item.panel)) return <FixedColumns items={items} tiles={tiles} columns={columns} spacing={spacing} />;
+  return <Masonry columns={columns} spacing={spacing} sx={{ m: 0 }}>{tiles}</Masonry>;
+}
+
+/**
+ * Masonry that places tiles by the shapes of their images alone. MUI's goes by their heights on the
+ * page, so a panel sliding out would send the tiles after it to other columns.
+ */
+function FixedColumns({ items, tiles, columns, spacing }: { items: CollectionItem[]; tiles: React.ReactNode[]; columns: NonNullable<Props["columns"]>; spacing: number }) {
+  const { breakpoints } = useTheme();
+  const sm = useMediaQuery(breakpoints.up("sm"));
+  const md = useMediaQuery(breakpoints.up("md"));
+  const lg = useMediaQuery(breakpoints.up("lg"));
+  const stacks = Array.from({ length: lg ? columns.lg : md ? columns.md : sm ? columns.sm : columns.xs }, () => ({ height: 0, tiles: [] as React.ReactNode[] }));
+  items.forEach((item, i) => {
+    const shortest = stacks.reduce((a, b) => (b.height < a.height ? b : a));
+    shortest.height += item.height / item.width;
+    shortest.tiles.push(tiles[i]);
+  });
+  const gap = spacing * 8;
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", gap }}>
+      {stacks.map((stack, i) => (
+        <div key={i} style={{ flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", gap }}>{stack.tiles}</div>
       ))}
-    </Masonry>
+    </div>
   );
 }
 
-function GridLayout({ items, offset, onOpen, compact, fit }: LayoutProps & Pick<Props, "compact" | "fit">) {
+function GridLayout({ items, offset, onOpen, openId, compact, fit }: LayoutProps & Pick<Props, "compact" | "fit">) {
+  // A panel takes a whole row under its item's; "dense" lets the items after it fill the row it cut short.
   return (
-    <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${compact ? 130 : 160}px, 1fr))`, gap: "18px 12px" }}>
+    <div style={{ display: "grid", gridAutoFlow: "dense", gridTemplateColumns: `repeat(auto-fill, minmax(${compact ? 130 : 160}px, 1fr))`, gap: "18px 12px" }}>
       {items.map((item, i) => (
-        <div key={item.id} className="collection-tile" style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}>
+        <Fragment key={item.id}>
+        <div className="collection-tile" style={{ animationDelay: `${Math.min(i, 20) * 30}ms` }}>
           <Opener
             item={item}
             onClick={opener(onOpen, offset + i)}
-            style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: 6, overflow: "hidden", background: "rgba(128,128,128,0.15)" }}
+            expanded={expandedOf(item, openId)}
+            style={{
+              position: "relative", aspectRatio: "1 / 1", borderRadius: 6, overflow: "hidden", background: "rgba(128,128,128,0.15)",
+              ...(expandedOf(item, openId) && { boxShadow: "0 0 0 2px var(--primary)" }),
+            }}
           >
             {item.thumb ? (
               <Img
@@ -162,6 +230,8 @@ function GridLayout({ items, offset, onOpen, compact, fit }: LayoutProps & Pick<
           </div>
           {item.subtitle && <div style={{ fontSize: 12, color: muted }}>{item.subtitle}</div>}
         </div>
+        <Panel item={item} open={item.id === openId} className="collection-wide" />
+        </Fragment>
       ))}
     </div>
   );
@@ -198,7 +268,7 @@ function RowsLayout({ items, offset, onOpen, rowHeight }: LayoutProps & { rowHei
   );
 }
 
-export default function Collection({ sections, view, onOpen, columns = { xs: 2, sm: 3, md: 4, lg: 5 }, compact, captions = "hover", fit = "cover", rowHeight = 380 }: Props) {
+export default function Collection({ sections, view, onOpen, openId, columns = { xs: 2, sm: 3, md: 4, lg: 5 }, compact, captions = "hover", fit = "cover", rowHeight = 380 }: Props) {
   let offset = 0;
   const grouped = sections.length > 1 || (sections[0]?.label ?? null) !== null;
   return (
@@ -206,6 +276,7 @@ export default function Collection({ sections, view, onOpen, columns = { xs: 2, 
       <style>{`
         @keyframes collectionFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         .collection-tile { animation: collectionFadeIn 0.3s ease both; }
+        .collection-wide { grid-column: 1 / -1; }
         .collection-caption {
           position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between;
           align-items: center; gap: 8px; padding: 6px 8px; font-size: 13px; color: white;
@@ -258,8 +329,8 @@ export default function Collection({ sections, view, onOpen, columns = { xs: 2, 
                 )}
               </h2>
             )}
-            {view === "masonry" && <MasonryLayout items={section.items} offset={start} onOpen={onOpen} columns={columns} captions={captions} />}
-            {view === "grid" && <GridLayout items={section.items} offset={start} onOpen={onOpen} compact={compact} fit={fit} />}
+            {view === "masonry" && <MasonryLayout items={section.items} offset={start} onOpen={onOpen} openId={openId} columns={columns} captions={captions} />}
+            {view === "grid" && <GridLayout items={section.items} offset={start} onOpen={onOpen} openId={openId} compact={compact} fit={fit} />}
             {view === "rows" && <RowsLayout items={section.items} offset={start} onOpen={onOpen} rowHeight={rowHeight} />}
           </section>
         );

@@ -1,5 +1,5 @@
-// The Bandcamp album that's on, shared by the whole site. Albums are started from the main menu
-// (SiteMenu.tsx) and the inspirations page; the player itself is components/MusicPlayer.tsx.
+// The Bandcamp album that's on, shared by the whole site. Albums are started from the
+// inspirations page; the player itself is components/MusicPlayer.tsx.
 
 "use client";
 

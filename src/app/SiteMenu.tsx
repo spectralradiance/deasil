@@ -1,6 +1,5 @@
-// The hamburger at the end of the header: music, theme and share, each a section that expands in
-// place. On phones it also holds the page links, which don't fit in the bar. Music is only here
-// until an album is on; then the button beside the menu takes over (components/MusicPlayer.tsx).
+// The hamburger at the end of the header: theme and share, each a section that expands in
+// place. On phones it also holds the page links, which don't fit in the bar.
 
 'use client'
 
@@ -15,7 +14,6 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Popover from '@mui/material/Popover';
-import AlbumIcon from '@mui/icons-material/Album';
 import CheckIcon from '@mui/icons-material/Check';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DarkMode from '@mui/icons-material/DarkMode';
@@ -26,12 +24,10 @@ import LightMode from '@mui/icons-material/LightMode';
 import MenuIcon from '@mui/icons-material/Menu';
 import PrintIcon from '@mui/icons-material/Print';
 import ShareIcon from '@mui/icons-material/Share';
-import { fetchAlbums } from './albums';
 import { ThemeModeContext } from './layout';
-import { useMusic, type MusicAlbum } from './MusicContext';
 import { themeColors, themeLabel, themeNames } from './theme';
 
-type SectionName = 'music' | 'theme' | 'share';
+type SectionName = 'theme' | 'share';
 
 function Section({ label, icon, open, onToggle, children }: {
   label: string;
@@ -47,7 +43,7 @@ function Section({ label, icon, open, onToggle, children }: {
         <ListItemText primary={label} />
         {open ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
       </ListItemButton>
-      <Collapse in={open} mountOnEnter>{children}</Collapse>
+      <Collapse in={open}>{children}</Collapse>
     </>
   );
 }
@@ -67,36 +63,8 @@ function Option({ label, icon, selected, onClick }: {
   );
 }
 
-/** The albums that can be played. Mounted, and so fetched, when its section is first opened. */
-function Albums({ onPlay }: { onPlay: (album: MusicAlbum) => void }) {
-  const [albums, setAlbums] = React.useState<MusicAlbum[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
-
-  React.useEffect(() => {
-    fetchAlbums().then(setAlbums, () => setFailed(true));
-  }, []);
-
-  if (!albums) {
-    return (
-      <ListItemText role="status" sx={{ pl: 4, pr: 2 }}
-        secondary={failed ? "The albums couldn't be loaded." : 'Loading…'}
-      />
-    );
-  }
-  return (
-    <Box sx={{ maxHeight: 'min(320px, 45dvh)', overflowY: 'auto' }}>
-      {albums.map((album) => (
-        <ListItemButton key={album.id} dense onClick={() => onPlay(album)} aria-label={`Play ${album.title} by ${album.creator}`} sx={{ pl: 4 }}>
-          <ListItemText primary={album.title} secondary={album.creator} slotProps={{ primary: { noWrap: true }, secondary: { noWrap: true } }} />
-        </ListItemButton>
-      ))}
-    </Box>
-  );
-}
-
 export default function SiteMenu({ links }: { links: { label: string; href: string }[] }) {
   const { mode, setMode, themeName, setThemeName } = React.useContext(ThemeModeContext);
-  const { album, playAlbum } = useMusic();
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
   const [section, setSection] = React.useState<SectionName | null>(null);
@@ -147,11 +115,6 @@ export default function SiteMenu({ links }: { links: { label: string; href: stri
           ))}
           {links.length > 0 && <Divider sx={{ my: 1 }} />}
 
-          {!album && (
-            <Section {...sectionProps('music')} icon={<AlbumIcon fontSize="small" />}>
-              <Albums onPlay={(picked) => { close(); setSection(null); playAlbum(picked); }} />
-            </Section>
-          )}
           <Section {...sectionProps('theme')} icon={mode === 'dark' ? <DarkMode fontSize="small" /> : <LightMode fontSize="small" />}>
             {/* Picking a theme leaves the menu open, so they can be compared. */}
             {themeNames.map((name) => {

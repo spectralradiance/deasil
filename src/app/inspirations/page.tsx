@@ -16,7 +16,8 @@
 // each kind, with a link to the rest.
 //
 // Shown as masonry, a grid or rows, like the photo pages, with pictures from images.json
-// (scripts/inspirations/fetch-images.mjs). Opening an item shows its description: the intro of
+// (scripts/inspirations/fetch-images.mjs). Clicking an item slides out its description and tags under
+// it; in rows they're always there, long ones cut short. The description is the intro of
 // its Wikipedia article, fetched live, or our own text from books.json or albumDescriptions.ts.
 // Albums also have a button that plays them in the site's floating Bandcamp player, which keeps
 // playing on other pages.
@@ -31,8 +32,8 @@ import Link from "next/link";
 import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
+import Chip from "@mui/material/Chip";
+import Collapse from "@mui/material/Collapse";
 import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
@@ -417,19 +418,21 @@ function linkLabel({ tags, url, source }: Item) {
   return url && /wikipedia\.org/.test(url) ? "Wikipedia" : "More";
 }
 
-// An item's title, description and links: beside its picture in rows view, and in the dialog.
-function Details({ item, summary, onMore, onPlay }: {
+// An item's title, description, tags and links: beside its picture in rows view, and in its panel.
+function Details({ item, summary, onTag, cut }: {
   item: Item;
   summary: Summary;
+  /** Shows everything with the tag. */
+  onTag: (tag: string) => void;
   /** Rows view: cuts long text short, with a button for the rest. */
-  onMore?: () => void;
-  onPlay?: () => void;
+  cut?: boolean;
 }) {
+  const [whole, setWhole] = useState(false);
   const { album: loaded, playAlbum, stop } = useMusic();
   const color = useTheme().palette.primary.main;
   const album = albumOf(item);
-  const long = !!onMore && summary.text.length > 420;
-  const clamp = long
+  const long = !!cut && summary.text.length > 420;
+  const clamp = long && !whole
     ? { display: "-webkit-box", WebkitLineClamp: 5, WebkitBoxOrient: "vertical" as const, overflow: "hidden" }
     : { whiteSpace: "pre-line" as const };
   return (
@@ -440,7 +443,7 @@ function Details({ item, summary, onMore, onPlay }: {
       </p>
       {album && (
         <div style={{ margin: "0.75rem 0" }}>
-          <Button variant="outlined" size="small" onClick={() => { playAlbum(album); onPlay?.(); }}>
+          <Button variant="outlined" size="small" onClick={() => playAlbum(album)}>
             {loaded?.id === album.id ? "Show player" : "Play"}
           </Button>
           {loaded?.id === album.id && (
@@ -453,11 +456,31 @@ function Details({ item, summary, onMore, onPlay }: {
       {item.note && <p style={{ marginTop: 0, whiteSpace: "pre-line" }}>{item.note}</p>}
       {summary.status === "loading" && <p style={{ color: muted, margin: 0 }}>Loading summary…</p>}
       {summary.status === "error" && <p style={{ color: muted, margin: 0 }}>{summary.text}</p>}
-      {summary.status === "ok" && <p style={{ margin: 0, ...clamp }}>{summary.text}</p>}
+      {summary.status === "ok" && (
+        // 8em is the five lines it's cut to
+        <Collapse in={!long || whole} collapsedSize={long ? "8em" : 0}>
+          <p style={{ margin: 0, maxWidth: "75ch", ...clamp }}>{summary.text}</p>
+        </Collapse>
+      )}
       {long && (
-        <Button size="small" onClick={onMore} aria-label={`Read more about ${item.title}`} sx={{ px: 0, minWidth: 0 }}>
-          Read more
+        <Button
+          size="small"
+          onClick={() => setWhole(!whole)}
+          aria-expanded={whole}
+          aria-label={`Read ${whole ? "less" : "more"} about ${item.title}`}
+          sx={{ px: 0, minWidth: 0 }}
+        >
+          Read {whole ? "less" : "more"}
         </Button>
+      )}
+      {item.tags.length > 0 && (
+        <Box component="ul" aria-label="Tags" sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, listStyle: "none", p: 0, m: 0, mt: 1.5 }}>
+          {[...new Set(item.tags)].map((tag) => (
+            <li key={tag}>
+              <Chip label={tag} size="small" variant="outlined" onClick={() => onTag(tag)} title={`Show everything tagged ${tag}`} />
+            </li>
+          ))}
+        </Box>
       )}
       {item.tags.includes("book") && <BookLinks item={item} />}
       {item.url && (
@@ -477,28 +500,38 @@ function Details({ item, summary, onMore, onPlay }: {
 type Picture = { src: string; large?: string; width: number; height: number };
 const pictureOf = (item: Item): Picture | undefined => (images as Record<string, Picture>)[item._id];
 
-function ItemDialog({ item, summary, onClose }: { item: Item; summary: Summary; onClose: () => void }) {
+/** What slides out under an item. In masonry it's only as wide as the item's column. */
+function ItemPanel({ item, narrow, onClose, ...details }: {
+  item: Item;
+  summary: Summary;
+  narrow: boolean;
+  onTag: (tag: string) => void;
+  onClose: () => void;
+}) {
   const picture = pictureOf(item);
   return (
-    <Dialog open onClose={onClose} maxWidth="md" aria-label={item.title}>
-      <IconButton aria-label="Close" onClick={onClose} sx={{ position: "absolute", right: 8, top: 8, zIndex: 1 }}>
-        <CloseIcon />
-      </IconButton>
-      <DialogContent sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 3, pt: { xs: 6, sm: 5 } }}>
-        {picture && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={picture.large ?? picture.src}
-            alt=""
-            style={{ flex: "0 0 auto", alignSelf: "flex-start", maxWidth: "min(300px, 100%)", maxHeight: "min(440px, 45vh)", borderRadius: 4 }}
-          />
-        )}
-        <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-          {/* The player opens behind the dialog */}
-          <Details item={item} summary={summary} onPlay={onClose} />
-        </div>
-      </DialogContent>
-    </Dialog>
+    <Box
+      role="region"
+      aria-label={item.title}
+      sx={{ position: "relative", display: "flex", gap: 3, p: narrow ? 1.5 : 2.5, pr: narrow ? 1.5 : 6, borderRadius: narrow ? 0 : 1.5, bgcolor: "rgba(128,128,128,0.12)" }}
+    >
+      {!narrow && picture && (
+        <Box
+          component="img"
+          src={picture.large ?? picture.src}
+          alt=""
+          sx={{ display: { xs: "none", sm: "block" }, flex: "0 0 auto", alignSelf: "flex-start", maxWidth: "min(280px, 35%)", maxHeight: 340, borderRadius: 1 }}
+        />
+      )}
+      <Box sx={{ flex: "1 1 0", minWidth: 0, overflowWrap: "break-word", ...(narrow && { fontSize: "0.9em", maxHeight: 420, overflowY: "auto" }) }}>
+        <Details item={item} {...details} />
+      </Box>
+      {!narrow && (
+        <IconButton aria-label={`Close ${item.title}`} title="Close" onClick={onClose} sx={{ position: "absolute", right: 8, top: 8 }}>
+          <CloseIcon />
+        </IconButton>
+      )}
+    </Box>
   );
 }
 
@@ -511,6 +544,7 @@ export default function InspirationsPage() {
   const [sort, setSort] = useState<SortKey>("relevance");
   const [group, setGroup] = useStoredState<string>("inspirations:grouping", "kind");
   const [view, setView] = useStoredState<ViewMode>("inspirations:layout", "grid", VIEW_MODES);
+  // The item whose panel is out.
   const [openId, setOpenId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -537,7 +571,11 @@ export default function InspirationsPage() {
     // pushState, as a plain hash link would leave an entry Next can't come back to from another page.
     window.history.pushState(null, "", c === ALL ? window.location.pathname + window.location.search : hashOf(c));
     setCurrent(c);
-    // From far down the old list, start at the top of the new one.
+    toTop();
+  };
+
+  // From far down the old list, start at the top of the new one.
+  const toTop = () => {
     if (listRef.current && listRef.current.getBoundingClientRect().top < 0) listRef.current.scrollIntoView();
   };
 
@@ -561,7 +599,14 @@ export default function InspirationsPage() {
   }, [visible, sort, group, current, query]);
   const shown = sections.flatMap((s) => s.shown);
   const summaryOf = useSummaries(all);
-  const openItem = all.find((i) => i._id === openId);
+
+  // Tags are among what the search looks in.
+  const showTag = (tag: string) => {
+    setOpenId(null);
+    setQuery(tag);
+    pick(ALL);
+    toTop();
+  };
 
   const toCollectionItem = (item: Item): CollectionItem => {
     const picture = pictureOf(item);
@@ -579,7 +624,10 @@ export default function InspirationsPage() {
       captions: isMedia || !picture ? "always" : undefined,
       // Covers and posters are shown whole; photos fill their tile.
       fit: isMedia ? "cover" : undefined,
-      details: view === "rows" && <Details item={item} summary={summaryOf(item)} onMore={() => setOpenId(item._id)} />,
+      details: view === "rows" && <Details item={item} summary={summaryOf(item)} onTag={showTag} cut />,
+      panel: view !== "rows" && (
+        <ItemPanel item={item} summary={summaryOf(item)} narrow={view === "masonry"} onTag={showTag} onClose={() => setOpenId(null)} />
+      ),
     };
   };
 
@@ -592,7 +640,7 @@ export default function InspirationsPage() {
       </p>
       {failed && <p style={{ opacity: 0.65 }}>The list couldn&apos;t be loaded.</p>}
       {items && (
-        <div ref={listRef} style={{ display: "flex", alignItems: "flex-start", gap: 40, width: "100%", maxWidth: 1320 }}>
+        <div ref={listRef} style={{ scrollMarginTop: 72, display: "flex", alignItems: "flex-start", gap: 40, width: "100%", maxWidth: 1320 }}>
           <CategoryMenu {...nav} />
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
@@ -638,11 +686,11 @@ export default function InspirationsPage() {
               }))}
               view={view}
               columns={{ xs: 2, sm: 3, md: 3, lg: 4 }}
-              onOpen={(index) => setOpenId(shown[index]._id)}
+              onOpen={view === "rows" ? undefined : (index) => setOpenId((open) => (open === shown[index]._id ? null : shown[index]._id))}
+              openId={openId}
               fit="contain"
               rowHeight={260}
             />
-            {openItem && <ItemDialog item={openItem} summary={summaryOf(openItem)} onClose={() => setOpenId(null)} />}
           </div>
         </div>
       )}
