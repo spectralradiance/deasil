@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Card, CardMedia, CardContent, Typography, CardActionArea, Box } from '@mui/material';
 import Link from 'next/link';
 import { client } from '../sanity-client';
+import { LISTED_POSTS } from './listedPosts';
 import imageUrlBuilder from '@sanity/image-url';
 import type { SanityImageSource } from '@sanity/image-url';
 
@@ -30,7 +31,7 @@ interface Post {
 }
 
 async function getPosts() {
-  const posts = await client.fetch<Post[]>(`*[_type == "post"] | order(publishedAt desc){
+  const posts = await client.fetch<Post[]>(`*[${LISTED_POSTS}] | order(publishedAt desc){
     _id,
     title,
     slug,

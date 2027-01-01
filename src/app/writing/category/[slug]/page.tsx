@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Box, Typography, Card, CardActionArea, CardContent, CardMedia } from "@mui/material";
 import { client } from "../../../sanity-client";
+import { LISTED_POSTS } from "../../listedPosts";
 import Link from "next/link";
 import imageUrlBuilder from "@sanity/image-url";
 import type { SanityImageSource } from "@sanity/image-url";
@@ -40,7 +41,7 @@ async function getCategory(slug: string) {
 
 async function getCategoryPosts(slug: string) {
   const posts = await client.fetch<Post[]>(
-    `*[_type == "post" && $slug in categories[]->slug.current]{
+    `*[${LISTED_POSTS} && $slug in categories[]->slug.current]{
     _id,
     title,
     slug,

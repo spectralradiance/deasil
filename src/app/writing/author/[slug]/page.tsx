@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Box, Typography, Card, CardActionArea, CardContent, CardMedia } from "@mui/material";
 import { client } from "../../../sanity-client";
+import { LISTED_POSTS } from "../../listedPosts";
 import Link from "next/link";
 import imageUrlBuilder from "@sanity/image-url";
 import { PortableText } from "@portabletext/react";
@@ -42,7 +43,7 @@ async function getAuthor(slug: string) {
 
 async function getAuthorPosts(slug: string) {
   const posts = await client.fetch<Post[]>(
-    `*[_type == "post" && author->slug.current == $slug]{
+    `*[${LISTED_POSTS} && author->slug.current == $slug]{
     _id,
     title,
     slug,
