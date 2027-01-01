@@ -11,6 +11,10 @@
 // page, never to a copy; `source` is that place's name. Newer books link to their publisher the same way.
 // Podcasts are tagged `show` or `episode`.
 //
+// Grouped by kind, the most relevant to spiritual ecology first: the titles in relevance.json, in that
+// order, then the rest tagged `ecology`, then everything else. The whole list shows the first few of
+// each kind, with a link to the rest.
+//
 // Shown as masonry, a grid or rows, like the photo pages, with pictures from images.json
 // (scripts/inspirations/fetch-images.mjs). Opening an item shows its description: the intro of
 // its Wikipedia article, fetched live, or our own text from books.json or albumDescriptions.ts.
@@ -43,6 +47,7 @@ import localArticles from "./articles.json";
 import localBooks from "./books.json";
 import localOthers from "./other.json";
 import localPodcasts from "./podcasts.json";
+import relevance from "./relevance.json";
 import hidden from "./hidden.json";
 import images from "./images.json";
 
@@ -162,13 +167,25 @@ function withLocal(inspirations: Item[], editions: BookInfo[]): Item[] {
 
 const compareText = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "base" });
 
-type SortKey = "creator" | "year" | "title";
+type SortKey = "relevance" | "creator" | "year" | "title";
+
+/** Lower is closer to spiritual ecology. */
+function relevanceOf({ title, tags }: Item) {
+  const picked = relevance.indexOf(title);
+  if (picked >= 0) return picked;
+  if (tags.includes("ecology")) return relevance.length;
+  return relevance.length + (["myth", "philosophy", "poetry"].some((t) => tags.includes(t)) ? 1 : 2);
+}
 
 const SORTS: Record<SortKey, { label: string; compare: (a: Item, b: Item) => number }> = {
+  relevance: { label: "Relevance", compare: (a, b) => relevanceOf(a) - relevanceOf(b) || compareText(a.creator, b.creator) || a.year - b.year },
   creator: { label: "Creator", compare: (a, b) => compareText(a.creator, b.creator) || a.year - b.year },
   year: { label: "Year", compare: (a, b) => a.year - b.year || compareText(a.title, b.title) },
   title: { label: "Title", compare: (a, b) => compareText(a.title, b.title) },
 };
+
+/** How many of each kind the whole list shows. */
+const PREVIEW = 12;
 
 const KINDS = CATEGORIES.filter((c) => c !== ALL && !c.parent);
 
@@ -492,9 +509,9 @@ export default function InspirationsPage() {
   const [current, setCurrent] = useState<Category>(ALL);
   const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortKey>("creator");
-  const [group, setGroup] = useStoredState<string>("inspirations:group", "none");
-  const [view, setView] = useStoredState<ViewMode>("inspirations:view", "masonry", VIEW_MODES);
+  const [sort, setSort] = useState<SortKey>("relevance");
+  const [group, setGroup] = useStoredState<string>("inspirations:grouping", "kind");
+  const [view, setView] = useStoredState<ViewMode>("inspirations:layout", "grid", VIEW_MODES);
   const [openId, setOpenId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -529,13 +546,27 @@ export default function InspirationsPage() {
   const found = useMemo(() => all.filter((item) => matchesSearch(item, query.trim())), [all, query]);
   const visible = useMemo(() => found.filter(current.has), [found, current]);
   const nav = { current, count: (c: Category) => found.filter(c.has).length, onPick: pick };
-  const sections = useMemo(() => toSections(visible, sort, group), [visible, sort, group]);
-  const shown = sections.flatMap((s) => s.items);
+  const sections = useMemo(() => {
+    // Within one kind, a heading for that kind would only repeat the menu.
+    const grouped = toSections(visible, sort, group === "kind" && current !== ALL ? "none" : group);
+    return grouped.map(({ label, items: inSection }) => {
+      const kind = group === "kind" && current === ALL && !query.trim() ? KINDS.find((k) => k.label === label) : undefined;
+      const few = kind && inSection.length > PREVIEW;
+      return {
+        label,
+        shown: few ? inSection.slice(0, PREVIEW) : inSection,
+        count: inSection.length,
+        kind: few ? kind : undefined,
+      };
+    });
+  }, [visible, sort, group, current, query]);
+  const shown = sections.flatMap((s) => s.shown);
   const summaryOf = useSummaries(all);
   const openItem = all.find((i) => i._id === openId);
 
   const toCollectionItem = (item: Item): CollectionItem => {
     const picture = pictureOf(item);
+    const isMedia = item.tags.includes("article") || item.tags.includes("podcast");
     return {
       id: item._id,
       title: item.title,
@@ -546,14 +577,11 @@ export default function InspirationsPage() {
       height: picture?.height ?? 300,
       optimized: false,
       // Covers carry their own titles; a picture from an article doesn't.
-      captions: item.tags.includes("article") || item.tags.includes("podcast") || !picture ? "always" : undefined,
+      captions: isMedia || !picture ? "always" : undefined,
+      // Covers and posters are shown whole; photos fill their tile.
+      fit: isMedia ? "cover" : undefined,
       details: view === "rows" && <Details item={item} summary={summaryOf(item)} onMore={() => setOpenId(item._id)} />,
     };
-  };
-
-  const surpriseMe = () => {
-    const candidates = visible.filter((i) => i._id !== openId);
-    if (candidates.length > 0) setOpenId(candidates[Math.floor(Math.random() * candidates.length)]._id);
   };
 
   return (
@@ -593,9 +621,6 @@ export default function InspirationsPage() {
                   </MenuItem>
                 ))}
               </TextField>
-              <Button variant="outlined" onClick={surpriseMe}>
-                Surprise me
-              </Button>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, margin: "12px 0 24px" }}>
               <span style={{ fontSize: "0.8em", color: muted }} aria-live="polite">
@@ -606,7 +631,12 @@ export default function InspirationsPage() {
 
             {visible.length === 0 && <p style={{ color: muted }}>Nothing matches.</p>}
             <Collection
-              sections={sections.map((s) => ({ label: s.label, items: s.items.map(toCollectionItem) }))}
+              sections={sections.map((s) => ({
+                label: s.label,
+                count: s.count,
+                items: s.shown.map(toCollectionItem),
+                more: s.kind && { label: `See all ${s.count}`, href: hashOf(s.kind), onClick: () => pick(s.kind!) },
+              }))}
               view={view}
               columns={{ xs: 2, sm: 3, md: 3, lg: 4 }}
               onOpen={(index) => setOpenId(shown[index]._id)}

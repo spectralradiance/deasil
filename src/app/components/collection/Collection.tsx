@@ -27,12 +27,22 @@ export type CollectionItem = {
   optimized?: boolean;
   /** Masonry title bar for this item, if it differs from the collection's. */
   captions?: "hover" | "always";
+  /** Grid fit for this item, if it differs from the collection's. */
+  fit?: "cover" | "contain";
   /** The right-hand column in rows view. */
   details?: React.ReactNode;
 };
 
 /** A titled group. With href, the title links to the group's own page. */
-export type CollectionSection = { label: string | null; href?: string; items: CollectionItem[] };
+export type CollectionSection = {
+  label: string | null;
+  href?: string;
+  items: CollectionItem[];
+  /** How many there are in all, when `items` is only the first few. */
+  count?: number;
+  /** A link beside the title, to the rest. */
+  more?: { label: string; href: string; onClick: () => void };
+};
 
 type Props = {
   sections: CollectionSection[];
@@ -133,12 +143,19 @@ function GridLayout({ items, offset, onOpen, compact, fit }: LayoutProps & Pick<
             onClick={opener(onOpen, offset + i)}
             style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: 6, overflow: "hidden", background: "rgba(128,128,128,0.15)" }}
           >
-            <Img
-              item={item}
-              src={item.thumb}
-              sizes="(max-width: 600px) 50vw, 200px"
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: fit }}
-            />
+            {item.thumb ? (
+              <Img
+                item={item}
+                src={item.thumb}
+                sizes="(max-width: 600px) 50vw, 200px"
+                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: item.fit ?? fit }}
+              />
+            ) : (
+              // No picture: the title, set like a plain cover
+              <div aria-hidden style={{ position: "absolute", inset: 0, padding: 14, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
+                <span style={{ fontSize: 17, lineHeight: 1.3, ...TWO_LINES, WebkitLineClamp: 5, overflow: "hidden" }}>{item.title}</span>
+              </div>
+            )}
           </Opener>
           <div style={{ marginTop: 6, fontSize: 13, lineHeight: 1.35, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
             <Title item={item} />
@@ -224,7 +241,21 @@ export default function Collection({ sections, view, onOpen, columns = { xs: 2, 
                 ) : (
                   section.label ?? "Other"
                 )}
-                <span style={{ color: muted, fontWeight: 400, fontSize: 13 }}>{section.items.length}</span>
+                <span style={{ color: muted, fontWeight: 400, fontSize: 13 }}>{section.count ?? section.items.length}</span>
+                {section.more && (
+                  <a
+                    href={section.more.href}
+                    aria-label={`${section.more.label}: ${section.label}`}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                      e.preventDefault();
+                      section.more!.onClick();
+                    }}
+                    style={{ marginLeft: "auto", color: "var(--link)", fontSize: 14, fontWeight: 400 }}
+                  >
+                    {section.more.label} →
+                  </a>
+                )}
               </h2>
             )}
             {view === "masonry" && <MasonryLayout items={section.items} offset={start} onOpen={onOpen} columns={columns} captions={captions} />}
