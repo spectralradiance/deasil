@@ -12,7 +12,6 @@ import AppBar from './AppBar';
 import PageTransitions from './components/PageTransitions';
 import { TocContext } from './TocContext';
 import { MusicProvider } from './MusicContext';
-import MusicPlayer from './components/MusicPlayer';
 
 const baloo2 = Baloo_2({
   weight: ['400'],
@@ -111,7 +110,6 @@ export default function RootLayout({
               <AppBar />
               <PageTransitions />
               {children}
-              <MusicPlayer />
             </MusicProvider>
           </ThemeProvider>
           </ThemeModeContext.Provider>

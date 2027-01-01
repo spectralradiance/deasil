@@ -11,6 +11,7 @@ import Masonry from "@mui/lab/Masonry";
 import Collapse from "@mui/material/Collapse";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { musicBarHeight } from "../../MusicContext";
 
 export type ViewMode = "masonry" | "grid" | "rows";
 
@@ -114,7 +115,9 @@ function Title({ item }: { item: CollectionItem }) {
 
 /** Brings a panel that has just slid out into view, without losing the item it belongs to. */
 function reveal(panel: HTMLElement, tile: Element | null) {
-  const top = (tile ?? panel).getBoundingClientRect().top - 80; // clear of the header on phones
+  // Clear of the header on phones, and of the music player's bar
+  const pinned = 80 + musicBarHeight();
+  const top = (tile ?? panel).getBoundingClientRect().top - pinned;
   const below = panel.getBoundingClientRect().bottom + 16 - window.innerHeight;
   const by = top < 0 ? top : Math.min(Math.max(below, 0), top);
   if (!by) return;

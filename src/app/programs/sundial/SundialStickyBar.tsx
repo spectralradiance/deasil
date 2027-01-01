@@ -35,7 +35,6 @@ export default function SundialStickyBar({ time, use24h, useDMY, timestampRef, p
   }, [timestampRef]);
 
   // On phones the site header slides back in when scrolling up, so sit below it then.
-  // Its height varies, because the music player can add a row.
   useEffect(() => {
     const header = document.querySelector<HTMLElement>('header.MuiAppBar-root');
     if (!isMobile || !header) { setHeaderHeight(0); return; }
@@ -51,7 +50,7 @@ export default function SundialStickyBar({ time, use24h, useDMY, timestampRef, p
       <Box
         sx={{
           position: 'fixed', top: 0, left: 0, right: 0,
-          zIndex: theme.zIndex.appBar - 1,
+          zIndex: theme.zIndex.appBar - 2, // under the music player's bar
           bgcolor: 'background.default',
           borderBottom: '1px solid', borderColor: 'divider',
           '@media print': { display: 'none' },
@@ -62,7 +61,7 @@ export default function SundialStickyBar({ time, use24h, useDMY, timestampRef, p
             display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative',
             boxSizing: 'content-box', maxWidth: 1088, height: 48, mx: 'auto', px: 7,
             // Padding, not `top`, so nothing shows through behind the header as it slides
-            pt: isMobile && !scrollingDown ? `${headerHeight}px` : 0,
+            pt: `calc(${isMobile && !scrollingDown ? headerHeight : 0}px + var(--music-bar, 0px))`,
             transition: 'padding-top 0.225s ease-out',
           }}
         >

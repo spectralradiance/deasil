@@ -113,7 +113,7 @@ export default function BookContents({ toc }: { toc: TocEntry[] }) {
           <IconButton
             onClick={() => setTocOpen(true)}
             title="Show contents"
-            sx={{ position: 'fixed', left: 16, top: 108, zIndex: 1001, bgcolor: 'background.default' }}
+            sx={{ position: 'fixed', left: 16, top: 'calc(108px + var(--music-bar, 0px))', zIndex: 1001, bgcolor: 'background.default' }}
           >
             <TocIcon />
           </IconButton>
@@ -147,18 +147,18 @@ export default function BookContents({ toc }: { toc: TocEntry[] }) {
       <IconButton
         onClick={() => setPanelOpen(v => !v)}
         title={panelOpen ? 'Hide contents' : 'Show contents'}
-        sx={{ position: 'fixed', right: `calc(50vw + ${COLUMN / 2}px + 4px)`, top: 108, zIndex: 1001 }}
+        sx={{ position: 'fixed', right: `calc(50vw + ${COLUMN / 2}px + 4px)`, top: 'calc(108px + var(--music-bar, 0px))', zIndex: 1001 }}
       >
         <TocIcon />
       </IconButton>
       <Box sx={{
         position: 'fixed',
         right: `calc(50vw + ${COLUMN / 2}px + 4px)`,
-        top: 156,
+        top: 'calc(156px + var(--music-bar, 0px))',
         width: 'max-content',
         minWidth: 160,
         maxWidth: `min(300px, calc(50vw - ${COLUMN / 2}px - 24px))`,
-        maxHeight: 'calc(100vh - 172px)',
+        maxHeight: 'calc(100vh - 172px - var(--music-bar, 0px))',
         overflowY: 'auto',
         zIndex: 1000,
         transform: panelOpen ? 'translateY(0)' : 'translateY(-12px)',

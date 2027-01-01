@@ -2,6 +2,7 @@
 // host. The controls are in [slug]/ListenControls.tsx.
 
 import * as React from 'react';
+import { musicBarHeight } from '../MusicContext';
 
 // ---- What to read ----
 
@@ -152,8 +153,8 @@ function defaultVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | nu
 
 /** Name of the CSS highlight on the passage being read. */
 export const HIGHLIGHT = 'listening';
-// Room for the app bar above and the controls below
-const TOP = 90;
+// Room for the app bar and any music player above, and the controls below
+const topRoom = () => 90 + musicBarHeight();
 const BOTTOM = 110;
 
 function highlight(passage: Passage | null) {
@@ -164,14 +165,14 @@ function highlight(passage: Passage | null) {
 
 const onScreen = ({ range }: Passage) => {
   const { top, bottom } = range.getBoundingClientRect();
-  return bottom > TOP && top < window.innerHeight - BOTTOM;
+  return bottom > topRoom() && top < window.innerHeight - BOTTOM;
 };
 
 function bringIntoView({ range }: Passage) {
   const { top, bottom } = range.getBoundingClientRect();
-  if (top >= TOP && bottom <= window.innerHeight - BOTTOM) return;
+  if (top >= topRoom() && bottom <= window.innerHeight - BOTTOM) return;
   const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollBy({ top: top - TOP - 30, behavior: smooth ? 'smooth' : 'auto' });
+  window.scrollBy({ top: top - topRoom() - 30, behavior: smooth ? 'smooth' : 'auto' });
 }
 
 export type SpeechStatus = 'stopped' | 'playing' | 'paused';
@@ -262,7 +263,8 @@ export function useSpeech(getRoot: () => Element | null) {
     const passages = findPassages(root);
     if (passages.length === 0) return;
     at.current.passages = passages;
-    const first = passages.findIndex(p => p.range.getBoundingClientRect().top >= TOP - 20);
+    const from = topRoom() - 20;
+    const first = passages.findIndex(p => p.range.getBoundingClientRect().top >= from);
     // Where a long paragraph fills the screen, nothing may begin on it: read that paragraph
     const index = first === -1 ? passages.length - 1
       : first > 0 && !onScreen(passages[first]) ? first - 1

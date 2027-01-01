@@ -16,42 +16,39 @@ export type MusicAlbum = {
 
 const MusicContext = React.createContext<{
   album: MusicAlbum | null;
-  /** Whether the floating player is in view. It goes on playing out of view. */
+  /** Whether the player's bar is open under the main menu. It goes on playing closed. */
   shown: boolean;
   setShown: (shown: boolean) => void;
-  /** Whether the player is shrunk to its bar. */
-  small: boolean;
-  setSmall: (small: boolean) => void;
-  /** Opens up the player and starts the album, replacing any other. If it's already loaded it carries on. */
+  /** Opens the bar and starts the album, replacing any other. If it's already loaded it carries on. */
   playAlbum: (album: MusicAlbum) => void;
   stop: () => void;
-}>({ album: null, shown: false, setShown: () => {}, small: false, setSmall: () => {}, playAlbum: () => {}, stop: () => {} });
+}>({ album: null, shown: false, setShown: () => {}, playAlbum: () => {}, stop: () => {} });
 
 export const useMusic = () => React.useContext(MusicContext);
+
+/** How much of the top of the window the player's bar takes up, for working out where to scroll to. */
+export const musicBarHeight = () =>
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--music-bar")) || 0;
 
 export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [album, setAlbum] = React.useState<MusicAlbum | null>(null);
   const [shown, setShown] = React.useState(false);
-  const [small, setSmall] = React.useState(false);
 
   const value = React.useMemo(
     () => ({
       album,
       shown,
       setShown,
-      small,
-      setSmall,
       playAlbum: (next: MusicAlbum) => {
         setAlbum(next);
         setShown(true);
-        setSmall(false);
       },
       stop: () => {
         setAlbum(null);
         setShown(false);
       },
     }),
-    [album, shown, small],
+    [album, shown],
   );
   return <MusicContext.Provider value={value}>{children}</MusicContext.Provider>;
 }

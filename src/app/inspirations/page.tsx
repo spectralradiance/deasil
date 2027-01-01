@@ -19,7 +19,7 @@
 // (scripts/inspirations/fetch-images.mjs). Clicking an item slides out its description and tags under
 // it; in rows they're always there, long ones cut short. The description is the intro of
 // its Wikipedia article, fetched live, or our own text from books.json or albumDescriptions.ts.
-// Albums also have a button that plays them in the site's floating Bandcamp player, which keeps
+// Albums also have a button that plays them in Bandcamp's player, in a bar under the main menu, which keeps
 // playing on other pages.
 //
 // One category is shown at a time, picked from a menu beside the list (a dropdown on phones). It is
@@ -327,7 +327,7 @@ function CategoryMenu({ current, count, onPick }: CategoryNavProps) {
         display: { xs: "none", md: "block" },
         flex: "0 0 170px",
         position: "sticky",
-        top: 24,
+        top: "calc(24px + var(--music-bar, 0px))",
         "& a": { display: "flex", justifyContent: "space-between", py: "5px", color: "inherit", textDecoration: "none" },
         "& a:hover": { textDecoration: "underline" },
         "& a[aria-current]": { color: "primary.main", fontWeight: 600 },
@@ -373,7 +373,7 @@ function CategorySelect({ current, count, onPick }: CategoryNavProps) {
   );
 }
 
-// The album to hand to the floating player, if the item is one.
+// The album to hand to the music player, if the item is one.
 function albumOf(item: Item): MusicAlbum | null {
   if (item.preview !== "bandcamp" || !item.bandcampAlbumId) return null;
   return { id: item.bandcampAlbumId, title: item.title, creator: item.creator, url: item.url };

@@ -209,18 +209,18 @@ const TableOfContents: React.FC<TableOfContentsProps> = ({ body }) => {
       <IconButton
         onClick={() => setPanelOpen((v) => !v)}
         title={panelOpen ? 'Hide contents' : 'Show contents'}
-        sx={{ position: 'fixed', right: 'calc(50vw + 350px + 4px)', top: 108, zIndex: 1001 }}
+        sx={{ position: 'fixed', right: 'calc(50vw + 350px + 4px)', top: 'calc(108px + var(--music-bar, 0px))', zIndex: 1001 }}
       >
         <TocIcon />
       </IconButton>
       <Box sx={{
         position: 'fixed',
         right: 'calc(50vw + 350px + 4px)',
-        top: 156,
+        top: 'calc(156px + var(--music-bar, 0px))',
         width: 'max-content',
         minWidth: 160,
         maxWidth: 'min(280px, calc(50vw - 350px - 60px))',
-        maxHeight: 'calc(100vh - 172px)',
+        maxHeight: 'calc(100vh - 172px - var(--music-bar, 0px))',
         overflowY: 'auto',
         zIndex: 1000,
         transform: panelOpen ? 'translateY(0)' : 'translateY(-12px)',

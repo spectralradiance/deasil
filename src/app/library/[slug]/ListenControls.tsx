@@ -11,7 +11,6 @@ import PauseIcon from '@mui/icons-material/Pause';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import SkipPreviousIcon from '@mui/icons-material/SkipPrevious';
-import { useMusic } from '../../MusicContext';
 import { HIGHLIGHT, RATES, useSpeech } from '../speech';
 
 // The paragraph being read. Here because Turbopack's CSS parser rejects ::highlight() in a stylesheet.
@@ -23,7 +22,6 @@ const selectSx = { fontSize: '0.875rem', '& .MuiSelect-select': { py: 0.5 } };
 export default function ListenControls({ bookRef }: { bookRef: React.RefObject<HTMLElement | null> }) {
   const speech = useSpeech(() => bookRef.current);
   const { supported, status, error, voices, voice, rate } = speech;
-  const { album, shown } = useMusic();
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const [scrolledPast, setScrolledPast] = React.useState(false);
 
@@ -74,8 +72,7 @@ export default function ListenControls({ bookRef }: { bookRef: React.RefObject<H
             position: 'fixed',
             left: '50%',
             transform: 'translateX(-50%)',
-            // Above the music player's bar, which there isn't room beside
-            bottom: album && shown ? 64 : 16,
+            bottom: 16,
             zIndex: 1001,
             width: 'max-content',
             maxWidth: 'calc(100vw - 16px)',

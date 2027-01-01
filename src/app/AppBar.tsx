@@ -18,7 +18,7 @@ import ShellSvg from './ShellSvg';
 import Link from 'next/link';
 import { TocContext } from './TocContext';
 import SiteMenu from './SiteMenu';
-import { MusicButton } from './components/MusicPlayer';
+import MusicBar, { MusicButton } from './components/MusicPlayer';
 
 export default function AppBar() {
   const [logo, setLogo] = React.useState('shell');
@@ -78,6 +78,7 @@ export default function AppBar() {
       </Box>
       {/* Spacer so content doesn't hide under the fixed AppBar on mobile */}
       {isMobile && <Toolbar />}
+      <MusicBar belowHeader={isMobile && !trigger} />
     </>
   );
 }
