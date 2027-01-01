@@ -1,14 +1,18 @@
-// The places, grouped under their regions (top-level places), in masonry, grid or rows view.
+// A map of the places, then the places grouped under their regions (top-level places), in masonry, grid or rows view.
 
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { SanityImageSource } from "@sanity/image-url";
 import { client } from "../../sanity-client";
 import Collection, { type CollectionItem, type CollectionSection, type ViewMode } from "../../components/collection/Collection";
 import ViewControls, { useStoredState, VIEW_MODES } from "../../components/collection/ViewControls";
 import { builder, smugmugResize } from "../[...slug]/utils";
+import type { MapPlace } from "./PlacesMap";
+
+const PlacesMap = dynamic(() => import("./PlacesMap"), { ssr: false });
 
 type Cover = { image: SanityImageSource | null; sourceUrl: string | null; dims: { width: number; height: number } | null } | null;
 
@@ -19,7 +23,7 @@ type Place = {
   count: number;
   speciesCount: number;
   cover: Cover;
-  places: { title: string; slug: string }[];
+  places: MapPlace[];
 };
 
 type Region = Place & { children: Place[] };
@@ -36,7 +40,7 @@ const PLACE_FIELDS = `
   },
   "places": *[_type == "location" && parentSlug == ^.slug.current
     && count(*[_type == "photograph" && ^.slug.current in locationSlugs]) > 0] | order(title asc) {
-    title, "slug": slug.current
+    title, "slug": slug.current, "count": count(*[_type == "photograph" && ^.slug.current in locationSlugs])
   }
 `;
 
@@ -47,8 +51,8 @@ const QUERY = `
   }[count > 0]
 `;
 
-const link = { color: "#007ACC", textDecoration: "none" };
-const muted = "rgba(128,128,128,0.95)";
+const link = { color: "var(--link)", textDecoration: "none" };
+const muted = "var(--muted)";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const hrefOf = (p: { slug: string }) => `/photography/places/${p.slug}`;
 
@@ -122,6 +126,10 @@ export default function PlacesIndexPage() {
     const all = byRegion.flatMap((s) => s.items).sort((a, b) => a.title.localeCompare(b.title));
     return [{ label: null, items: all }];
   }, [regions, groupChoice]);
+  const mapPlaces = useMemo<MapPlace[]>(
+    () => regions.flatMap((r) => [r, ...r.children.flatMap((c) => [c, ...c.places])]).map(({ title, slug, count }) => ({ title, slug, count })),
+    [regions],
+  );
   const total = sections.reduce((n, s) => n + s.items.length, 0);
 
   return (
@@ -130,12 +138,13 @@ export default function PlacesIndexPage() {
       <Link href="/photography" style={{ ...link, fontSize: "14px", display: "inline-block" }}>← Back to Photos</Link>
 
       {loading && <p>Loading...</p>}
-      {error && <p style={{ color: "#888" }}>Couldn&apos;t load places right now.</p>}
-      {!loading && !error && regions.length === 0 && <p style={{ color: "#888" }}>No places yet.</p>}
+      {error && <p style={{ color: "var(--muted)" }}>Couldn&apos;t load places right now.</p>}
+      {!loading && !error && regions.length === 0 && <p style={{ color: "var(--muted)" }}>No places yet.</p>}
       {!loading && regions.length > 0 && (
         <>
+          <div style={{ marginTop: 16 }}><PlacesMap places={mapPlaces} /></div>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, margin: "8px 0 24px" }}>
-            <span style={{ color: "#888", fontSize: 14 }}>{plural(total, "place")}</span>
+            <span style={{ color: "var(--muted)", fontSize: 14 }}>{plural(total, "place")}</span>
             <ViewControls
               view={view}
               onView={setView}

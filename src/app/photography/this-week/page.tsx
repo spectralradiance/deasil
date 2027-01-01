@@ -33,7 +33,7 @@ async function loadPhotos(today: Date, radius: number): Promise<Photograph[]> {
   return photos;
 }
 
-const textButton = { background: "none", border: "none", padding: 0, color: "#007ACC", cursor: "pointer", font: "inherit" };
+const textButton = { background: "none", border: "none", padding: 0, color: "var(--link)", cursor: "pointer", font: "inherit" };
 
 export default function ThisWeekPage() {
   const [photos, setPhotos] = useState<Photograph[]>([]);
@@ -60,7 +60,7 @@ export default function ThisWeekPage() {
   const todayLabel = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
   const intro = (
-    <p style={{ color: "#888", fontSize: 14, margin: "8px 0 0" }}>
+    <p style={{ color: "var(--muted)", fontSize: 14, margin: "8px 0 0" }}>
       Photos from within {radius} days of {todayLabel} in earlier years.{" "}
       {radius < 7 ? (
         <button type="button" onClick={() => setRadius(7)} style={textButton}>Widen to ±7 days</button>

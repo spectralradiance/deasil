@@ -40,13 +40,13 @@ const QUERY = `
   }
 `;
 
-const link = { color: "#007ACC", textDecoration: "none" };
+const link = { color: "var(--link)", textDecoration: "none" };
 
 function LinkList({ label, items, base }: { label: string; items: Named[]; base: string }) {
   if (items.length === 0) return null;
   return (
     <p style={{ fontSize: 14, margin: "0 0 8px" }}>
-      <span style={{ color: "#888" }}>{label} </span>
+      <span style={{ color: "var(--muted)" }}>{label} </span>
       {items.map((item, i) => (
         <span key={item.slug}>
           {i > 0 && ", "}
@@ -80,7 +80,7 @@ export default function PlacePage({ params }: { params: Promise<{ slug: string[]
     return (
       <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
         <Link href="/photography/places" style={{ ...link, fontSize: 14 }}>← All places</Link>
-        <p style={{ color: "#888", marginTop: 16 }}>Place not found.</p>
+        <p style={{ color: "var(--muted)", marginTop: 16 }}>Place not found.</p>
       </main>
     );
   }

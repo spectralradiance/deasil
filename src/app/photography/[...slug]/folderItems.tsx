@@ -8,7 +8,7 @@ import { builder, getCoverUrl, smugmugResize } from "./utils";
 
 export const FOLDER_COLUMNS = { xs: 2, sm: 3, md: 4, lg: 4 };
 
-const muted = "rgba(128,128,128,0.95)";
+const muted = "var(--muted)";
 
 function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -45,7 +45,7 @@ function FolderDetails({ item, href }: { item: FolderItem; href: string }) {
           ))}
         </div>
       )}
-      <Link href={href} style={{ color: "#007ACC", textDecoration: "none", fontSize: 13 }}>Open →</Link>
+      <Link href={href} style={{ color: "var(--link)", textDecoration: "none", fontSize: 13 }}>Open →</Link>
     </div>
   );
 }

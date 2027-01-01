@@ -21,17 +21,17 @@ export default function FolderView({ folderData, parentPath }: Props) {
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
       <h1 style={{ margin: "0 0 12px 0" }}>{folderData.title}</h1>
-      <Link href={parentPath} style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
+      <Link href={parentPath} style={{ color: "var(--link)", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
         ← Back to Photos
       </Link>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, margin: "8px 0 20px" }}>
-        <span style={{ color: "#888", fontSize: 14 }}>
+        <span style={{ color: "var(--muted)", fontSize: 14 }}>
           {items.length} {items.length === 1 ? "gallery" : "galleries"}
         </span>
         {items.length > 0 && <ViewControls view={view} onView={setView} />}
       </div>
 
-      {items.length === 0 && <p style={{ color: "#888" }}>No galleries in this folder yet.</p>}
+      {items.length === 0 && <p style={{ color: "var(--muted)" }}>No galleries in this folder yet.</p>}
 
       <Collection
         sections={[{ label: null, items: items.map(folderToItem) }]}

@@ -41,7 +41,7 @@ const QUERY = `
   }[count > 0] | order(title asc)
 `;
 
-const muted = "rgba(128,128,128,0.95)";
+const muted = "var(--muted)";
 
 /** "Animal > Bird > Corvids" files under "Bird"; a species directly under "Animal" files under "Animal". */
 function sectionOf(item: SpeciesItem): string {
@@ -73,7 +73,7 @@ function SpeciesDetails({ item, href }: { item: SpeciesItem; href: string }) {
           {item.summary}
         </p>
       )}
-      <Link href={href} style={{ color: "#007ACC", textDecoration: "none", fontSize: 13 }}>Species page →</Link>
+      <Link href={href} style={{ color: "var(--link)", textDecoration: "none", fontSize: 13 }}>Species page →</Link>
     </div>
   );
 }
@@ -123,17 +123,17 @@ export default function SpeciesIndexPage() {
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
       <h1 style={{ margin: "0 0 12px 0" }}>Species</h1>
-      <Link href="/photography" style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
+      <Link href="/photography" style={{ color: "var(--link)", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
         ← Back to Photos
       </Link>
 
       {loading && <p>Loading...</p>}
-      {error && <p style={{ color: "#888" }}>Couldn&apos;t load species right now.</p>}
-      {!loading && !error && items.length === 0 && <p style={{ color: "#888" }}>No species yet.</p>}
+      {error && <p style={{ color: "var(--muted)" }}>Couldn&apos;t load species right now.</p>}
+      {!loading && !error && items.length === 0 && <p style={{ color: "var(--muted)" }}>No species yet.</p>}
       {!loading && items.length > 0 && (
         <>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, margin: "8px 0 24px" }}>
-            <span style={{ color: "#888", fontSize: 14 }}>{items.length} species</span>
+            <span style={{ color: "var(--muted)", fontSize: 14 }}>{items.length} species</span>
             <ViewControls view={view} onView={setView} group={active?.value ?? "none"} onGroup={setGroup} groups={GROUPS} />
           </div>
           <Collection sections={sections} view={view} captions="always" />
