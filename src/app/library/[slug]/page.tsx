@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Box, Typography } from '@mui/material';
 import BookContents from './BookContents';
+import ListenControls from './ListenControls';
 import { bookFile, byline, epubUrl, type BookMeta } from '../types';
 import '../library.css';
 
@@ -22,6 +23,9 @@ export default function BookPage() {
   const slug = useParams().slug as string;
   const [book, setBook] = React.useState<Book | null>(null);
   const [failed, setFailed] = React.useState(false);
+  const bookRef = React.useRef<HTMLDivElement>(null);
+  // The same object each time, or React would rebuild the whole book whenever this renders
+  const html = React.useMemo(() => ({ __html: book?.html ?? '' }), [book]);
 
   React.useEffect(() => {
     if (!slug) return;
@@ -96,9 +100,10 @@ export default function BookPage() {
             {' · '}
             <a href={epubUrl(meta)} style={{ textDecoration: 'underline' }}>Download EPUB</a>
           </Typography>
+          <ListenControls key={slug} bookRef={bookRef} />
         </Box>
         <style>{book.css}</style>
-        <div className="gutenberg-book" dangerouslySetInnerHTML={{ __html: book.html }} />
+        <div ref={bookRef} className="gutenberg-book" dangerouslySetInnerHTML={html} />
       </Box>
     </Box>
   );
