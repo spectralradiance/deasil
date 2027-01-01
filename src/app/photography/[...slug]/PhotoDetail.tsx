@@ -3,7 +3,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarToday, Camera, Lens, PhotoCamera, Place, Straighten, Timer } from "@mui/icons-material";
+import { CalendarToday, Camera, Lens, Person, PhotoCamera, Place, Straighten, Timer } from "@mui/icons-material";
 import type { PhotoData } from "./types";
 import { getPhotoDetailUrl } from "./utils";
 
@@ -46,14 +46,14 @@ export default function PhotoDetail({ photoData, parentPath }: Props) {
   const hasCamera = photoData.cameraBody || photoData.cameraLens;
   const hasSettings = photoData.aperture || photoData.focalLength || photoData.shutterSpeed;
   const species = photoData.species ?? [];
-  const linkStyle = { color: "#007ACC", textDecoration: "none" };
+  const linkStyle = { color: "var(--link)", textDecoration: "none" };
 
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
       <h1 style={{ marginBottom: "12px" }}>{photoData.title}</h1>
       <Link
         href={parentPath}
-        style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", marginBottom: "24px", display: "inline-block" }}
+        style={{ color: "var(--link)", textDecoration: "none", fontSize: "14px", marginBottom: "24px", display: "inline-block" }}
       >
         ← Back to Album
       </Link>
@@ -97,6 +97,11 @@ export default function PhotoDetail({ photoData, parentPath }: Props) {
               <span style={{ opacity: 0.6, display: "flex" }}><Place style={{ fontSize: 16 }} /></span>
               <Link href={`/photography/places/${photoData.location.slug}`} style={linkStyle}>{photoData.location.title}</Link>
             </div>
+          </MetaCard>
+        )}
+        {photoData.contributor && (
+          <MetaCard title="Photographed by">
+            <MetaRow icon={<Person style={{ fontSize: 16 }} />} label={photoData.contributor} />
           </MetaCard>
         )}
         {photoData.captureDateTime && (

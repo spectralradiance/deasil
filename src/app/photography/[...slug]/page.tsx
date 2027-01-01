@@ -50,6 +50,7 @@ export default function PhotosSlugPage({ params }: { params: Promise<{ slug: str
           cameraLens?: string;
           captureDateTime?: string;
           caption?: string | null;
+          contributor?: string | null;
           species?: SpeciesLink[] | null;
           location?: LocationLink | null;
         } | null>(`
@@ -74,6 +75,7 @@ export default function PhotosSlugPage({ params }: { params: Promise<{ slug: str
             cameraLens,
             captureDateTime,
             caption,
+            contributor,
             "species": species[]->{ title, "slug": slug.current, scientificName, matchStatus },
             "location": location->{ title, "slug": slug.current }
           }
@@ -92,7 +94,7 @@ export default function PhotosSlugPage({ params }: { params: Promise<{ slug: str
             dimensions: doc.dimensions, shutterSpeed: doc.shutterSpeed, aperture: doc.aperture,
             focalLength: doc.focalLength, cameraBody: doc.cameraBody, cameraLens: doc.cameraLens,
             captureDateTime: doc.captureDateTime,
-            caption: doc.caption, species: doc.species, location: doc.location,
+            caption: doc.caption, contributor: doc.contributor, species: doc.species, location: doc.location,
           });
         }
       } catch (error) {
@@ -119,10 +121,10 @@ export default function PhotosSlugPage({ params }: { params: Promise<{ slug: str
 
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
-      <Link href="/photography" style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
+      <Link href="/photography" style={{ color: "var(--link)", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
         ← Back to Photos
       </Link>
-      <p style={{ color: "#888", marginTop: 16 }}>Page not found.</p>
+      <p style={{ color: "var(--muted)", marginTop: 16 }}>Page not found.</p>
     </main>
   );
 }

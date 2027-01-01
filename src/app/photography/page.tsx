@@ -1,10 +1,12 @@
 "use client";
 
-// The photography index: each top-level folder's galleries, in masonry, grid or rows view.
+// The photography index, as a way into the catalogue of species: what's been seen this month in
+// past years, then each top-level folder's galleries, in masonry, grid or rows view.
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { client } from "../sanity-client";
+import SeenThisMonth from "./SeenThisMonth";
 import Collection, { type ViewMode } from "../components/collection/Collection";
 import ViewControls, { useStoredState, VIEW_MODES } from "../components/collection/ViewControls";
 import type { FolderItem } from "./[...slug]/types";
@@ -54,12 +56,17 @@ export default function PhotosPage() {
 
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
-      <h1>Photography</h1>
+      <h1 style={{ marginBottom: 12 }}>Photography</h1>
+      <p style={{ maxWidth: 640, margin: "0 0 20px", lineHeight: 1.6 }}>
+        A growing catalogue of animals, plants and fungi, and the places they live. Each species has its own page,
+        with its names, where it was seen and at what time of year, to help you get to know the life near you.
+      </p>
+      <SeenThisMonth />
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 32 }}>
         <nav style={{ display: "flex", gap: 20, fontSize: 14 }}>
-          <Link href="/photography/species" style={{ color: "#007ACC", textDecoration: "none" }}>Species</Link>
-          <Link href="/photography/places" style={{ color: "#007ACC", textDecoration: "none" }}>Places</Link>
-          <Link href="/photography/this-week" style={{ color: "#007ACC", textDecoration: "none" }}>This week in past years</Link>
+          <Link href="/photography/species" style={{ color: "var(--link)", textDecoration: "none" }}>Species</Link>
+          <Link href="/photography/places" style={{ color: "var(--link)", textDecoration: "none" }}>Places</Link>
+          <Link href="/photography/this-week" style={{ color: "var(--link)", textDecoration: "none" }}>This week in past years</Link>
         </nav>
         {!loading && folders.length > 0 && <ViewControls view={view} onView={setView} />}
       </div>

@@ -36,8 +36,8 @@ interface Props {
   emptyMessage?: string | null;
 }
 
-const link = { color: "#007ACC", textDecoration: "none" };
-const muted = "rgba(128,128,128,0.95)";
+const link = { color: "var(--link)", textDecoration: "none" };
+const muted = "var(--muted)";
 
 const GROUPS: (GroupOption & { key: (p: Photograph) => string | null | undefined; order: "asc" | "desc" })[] = [
   { value: "year", label: "Year", key: (p) => p.captureDateTime?.slice(0, 4), order: "desc" },
@@ -60,6 +60,7 @@ function PhotoDetails({ photo, href }: { photo: Photograph; href: string }) {
       </h3>
       {photo.captureDateTime && <div style={{ color: muted, marginBottom: 10 }}>{formatDate(photo.captureDateTime)}</div>}
       {photo.caption && <p style={{ margin: "0 0 10px" }}>{photo.caption}</p>}
+      {photo.contributor && <p style={{ margin: "0 0 10px" }}>Photographed by {photo.contributor}</p>}
       {photo.species?.length ? (
         <div>
           {photo.species.map((s, i) => (
@@ -128,7 +129,7 @@ export default function AlbumView({ albumData, currentPath, intro, aside, backHr
   });
 
   const count = (
-    <span style={{ color: "#888", fontSize: 14 }}>
+    <span style={{ color: "var(--muted)", fontSize: 14 }}>
       {photographs.length} {photographs.length === 1 ? "photo" : "photos"}
     </span>
   );
@@ -157,7 +158,7 @@ export default function AlbumView({ albumData, currentPath, intro, aside, backHr
   return (
     <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
       <h1 style={{ margin: "0 0 12px 0" }}>{albumData.title}</h1>
-      <Link href={backHref} style={{ color: "#007ACC", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
+      <Link href={backHref} style={{ color: "var(--link)", textDecoration: "none", fontSize: "14px", display: "inline-block" }}>
         ← {backLabel}
       </Link>
       {intro}

@@ -2,16 +2,18 @@
 
 import Link from 'next/link';
 import { Box, Typography } from '@mui/material';
+import CreateOutlined from '@mui/icons-material/CreateOutlined';
 import PhotoCameraOutlined from '@mui/icons-material/PhotoCameraOutlined';
-import SolSvg from './SolSvg';
+import AsciiArt from './components/ascii/AsciiArt';
 import AltarIcon from './programs/AltarIcon';
 import SundialIcon from './programs/SundialIcon';
 
 const sections = [
+  { href: '/writing', title: 'Writing', description: 'Articles and essays', icon: <CreateOutlined sx={{ fontSize: 40 }} /> },
   {
     href: '/photography',
     title: 'Photography',
-    description: 'Animals, plants and fungi, and the places they live',
+    description: 'A catalogue of species and the places they live',
     icon: <PhotoCameraOutlined sx={{ fontSize: 40 }} />,
   },
   { href: '/programs/altar', title: 'Altar', description: 'Tarot, runes, and ogham divination', icon: <AltarIcon /> },
@@ -21,11 +23,13 @@ const sections = [
 export default function Home() {
   return (
     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-      <Box sx={{ width: '100%', maxWidth: 1200, px: 2, py: { xs: 4, sm: 8 }, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <SolSvg style={{ width: 96, height: 96, color: 'var(--primary)' }} />
+      <Box sx={{ width: '100%', maxWidth: 1200, px: 2, pt: { xs: 2, sm: 4 }, pb: { xs: 4, sm: 8 }, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <Box sx={{ width: '100%', maxWidth: 560 }}>
+          <AsciiArt />
+        </Box>
         <h1 className="home-heading" style={{ fontSize: '3rem', margin: '16px 0 8px' }}>Deasil</h1>
         <Typography variant="body1" align="center" sx={{ maxWidth: 560, opacity: 0.8 }}>
-          A space for exploration and creation: photography and interactive programs.
+          Writing, photography and tools for spiritual ecology.
           Deasil means to move sunwise, the natural direction of the day.
         </Typography>
 

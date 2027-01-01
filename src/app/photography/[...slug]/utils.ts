@@ -24,6 +24,7 @@ export const PHOTO_FIELDS = `
   cameraLens,
   captureDateTime,
   caption,
+  contributor,
   "species": species[]->{ title, "slug": slug.current, scientificName, matchStatus },
   "location": location->{ title, "slug": slug.current }
 `;

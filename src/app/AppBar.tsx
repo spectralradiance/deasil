@@ -29,9 +29,11 @@ export default function AppBar() {
   const handleLogoToggle = () => setLogo(logo === 'sol' ? 'shell' : 'sol');
 
   const menuOptions = [
+    { label: 'writing',      href: '/writing'  },
     { label: 'photography',  href: '/photography'   },
     { label: 'programs',     href: '/programs' },
     { label: 'inspirations', href: '/inspirations' },
+    { label: 'about',        href: '/about' },
   ];
 
   const noRipple = { '&:hover': { backgroundColor: 'transparent' }, '&:active': { backgroundColor: 'transparent' } };

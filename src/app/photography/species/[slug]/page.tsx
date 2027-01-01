@@ -1,5 +1,5 @@
 // One species: its description (yours, or until you write one, the Wikipedia summary), classification,
-// when and where you've photographed it, reference links, and every photo of it.
+// when and where it was photographed, reference links, and every photo of it.
 
 "use client";
 
@@ -56,8 +56,8 @@ const QUERY = `
   }
 `;
 
-const link = { color: "#007ACC", textDecoration: "none" };
-const muted = "rgba(128,128,128,0.95)";
+const link = { color: "var(--link)", textDecoration: "none" };
+const muted = "var(--muted)";
 const rule = "1px solid rgba(128,128,128,0.25)";
 
 function Heading({ children }: { children: React.ReactNode }) {
@@ -100,7 +100,7 @@ function MonthStrip({ counts }: { counts: number[] }) {
           <div
             style={{
               height: 22, borderRadius: 3,
-              background: n ? `rgba(0,122,204,${0.35 + 0.65 * (n / max)})` : "rgba(128,128,128,0.15)",
+              background: n ? `color-mix(in srgb, var(--link) ${35 + 65 * (n / max)}%, transparent)` : "rgba(128,128,128,0.15)",
             }}
           />
           <div style={{ fontSize: 10, color: muted, marginTop: 3 }}>{MONTHS[i]}</div>
@@ -154,7 +154,7 @@ function SpeciesInfo({ species }: { species: SpeciesDoc }) {
       )}
 
       <Section>
-        <Heading>My sightings</Heading>
+        <Heading>Sightings</Heading>
         <p style={{ margin: "0 0 12px", fontSize: 14 }}>
           {photos.length} {photos.length === 1 ? "photo" : "photos"}
           {dated.length > 0 && (
@@ -234,7 +234,7 @@ export default function SpeciesPage({ params }: { params: Promise<{ slug: string
     return (
       <main style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
         <Link href="/photography/species" style={{ ...link, fontSize: 14 }}>← All species</Link>
-        <p style={{ color: "#888", marginTop: 16 }}>Species not found.</p>
+        <p style={{ color: "var(--muted)", marginTop: 16 }}>Species not found.</p>
       </main>
     );
   }

@@ -40,6 +40,8 @@ export type Photograph = {
   cameraLens?: string;
   captureDateTime?: string;
   caption?: string | null;
+  /** Who took it, when it was someone other than Ateles. */
+  contributor?: string | null;
   species?: SpeciesLink[] | null;
   location?: LocationLink | null;
 };
@@ -66,6 +68,8 @@ export type PhotoData = {
   _id: string;
   title: string;
   caption?: string | null;
+  /** Who took it, when it was someone other than Ateles. */
+  contributor?: string | null;
   species?: SpeciesLink[] | null;
   location?: LocationLink | null;
   image: SanityImageSource | null;
