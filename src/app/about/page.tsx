@@ -17,11 +17,44 @@ const sections = [
     title: 'The photographs',
     text: 'The photographs are a catalogue of species: animals, plants and fungi, each with its names, where it was seen and when. They are here to help people get to know the life near them, and the catalogue is meant to grow with other people’s sightings, credited to whoever made them.',
   },
+];
+
+// Described from their own sites, in alphabetical order.
+const organizations = [
   {
-    title: 'The author',
-    text: 'Deasil is made by Ateles. The name belongs to the spider monkeys, and comes from the Greek for incomplete, or without end. Ateles also works in animal protection, which is worth knowing when a piece here is about other animals.',
+    name: 'Spiritual Naturalist Society',
+    url: 'https://www.snsociety.org/',
+    text: 'A community for spiritual practice without the supernatural, drawing on traditions such as Buddhism, Stoicism and Taoism. It publishes articles, offers a course and holds events.',
+  },
+  {
+    name: 'Weaving Earth',
+    url: 'https://weavingearth.org/',
+    text: 'A center for nature-based education in Sonoma County, California, with programs for children, teenagers and adults, in person and online.',
+  },
+  {
+    name: 'Wild Church Network',
+    url: 'https://www.wildchurchnetwork.com/',
+    text: 'A network of communities that gather outdoors, with the living world as part of the congregation. Some are Christian, some belong to other traditions or to none. It has a map for finding one nearby.',
   },
 ];
+
+const author = {
+  title: 'The author',
+  text: 'Deasil is made by Ateles. The name belongs to the spider monkeys, and comes from the Greek for incomplete, or without end. Ateles also works in animal protection, which is worth knowing when a piece here is about other animals.',
+};
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Box component="section" data-reveal sx={{ mt: 5 }}>
+      <Typography variant="h6" component="h2" gutterBottom>{title}</Typography>
+      {children}
+    </Box>
+  );
+}
+
+const Text = ({ children }: { children: React.ReactNode }) => (
+  <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>{children}</Typography>
+);
 
 export default function AboutPage() {
   return (
@@ -35,11 +68,22 @@ export default function AboutPage() {
         meaning shapes the way they live in it.
       </Typography>
       {sections.map(({ title, text }) => (
-        <Box component="section" data-reveal key={title} sx={{ mt: 5 }}>
-          <Typography variant="h6" component="h2" gutterBottom>{title}</Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>{text}</Typography>
-        </Box>
+        <Section key={title} title={title}><Text>{text}</Text></Section>
       ))}
+      <Section title="Related organizations">
+        <Text>Other groups, separate from Deasil, that bring nature and spiritual life together.</Text>
+        <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
+          {organizations.map(({ name, url, text }) => (
+            <Box component="li" key={name} sx={{ mt: 2.5 }}>
+              <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                <a href={url} target="_blank" rel="noopener noreferrer">{name} ↗</a>
+              </Typography>
+              <Text>{text}</Text>
+            </Box>
+          ))}
+        </Box>
+      </Section>
+      <Section title={author.title}><Text>{author.text}</Text></Section>
     </Box>
   );
 }
