@@ -1,16 +1,27 @@
 // Fades the old page out and the new one in on every in-site link click, using the browser's
 // View Transitions API around the client-side navigation. The animation itself is in globals.css.
+// The back and forward buttons just fade the new page in.
 // Browsers without the API, and visitors who prefer reduced motion, navigate as usual.
 
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { reducedMotion } from "./Motion";
 
 export default function PageTransitions() {
   const router = useRouter();
   const pathname = usePathname();
   const finish = useRef<(() => void) | null>(null);
+
+  // Not by a link, so there's no view transition under way: fade the new page in, from before it's painted.
+  const shown = useRef(pathname);
+  useLayoutEffect(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    if (finish.current || reducedMotion()) return;
+    document.querySelector(".page")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-out" });
+  }, [pathname]);
 
   // The new page has rendered: let the browser capture it and run the fade-in.
   useEffect(() => {
@@ -32,7 +43,7 @@ export default function PageTransitions() {
       if (url.pathname === window.location.pathname) return;
       // Files served as-is, not pages.
       if (/\.[a-z0-9]{2,5}$/i.test(url.pathname)) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (reducedMotion()) return;
 
       // Stops next/link's own handler (it skips clicks that are already handled).
       e.preventDefault();

@@ -27,7 +27,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
@@ -40,6 +40,7 @@ import TextField from "@mui/material/TextField";
 import CloseIcon from "@mui/icons-material/Close";
 import { client } from "../sanity-client";
 import { useMusic, type MusicAlbum } from "../MusicContext";
+import { crossfade } from "../components/Motion";
 import Collection, { type CollectionItem, type ViewMode } from "../components/collection/Collection";
 import ViewControls, { useStoredState, VIEW_MODES } from "../components/collection/ViewControls";
 import { epubUrl, type BookInfo } from "../library/types";
@@ -328,9 +329,9 @@ function CategoryMenu({ current, count, onPick }: CategoryNavProps) {
         flex: "0 0 170px",
         position: "sticky",
         top: "calc(24px + var(--music-bar, 0px))",
-        "& a": { display: "flex", justifyContent: "space-between", py: "5px", color: "inherit", textDecoration: "none", transition: "translate 200ms, color 200ms" },
+        "& a": { display: "flex", justifyContent: "space-between", py: "5px", color: "inherit", textDecoration: "none", transition: "color 200ms" },
         transition: "top 225ms ease-out",
-        "& a:hover": { textDecoration: "underline", translate: "4px 0" },
+        "& a:hover": { textDecoration: "underline" },
         "& a[aria-current]": { color: "primary.main", fontWeight: 600 },
       }}
     >
@@ -514,7 +515,6 @@ function ItemPanel({ item, narrow, onClose, ...details }: {
     <Box
       role="region"
       aria-label={item.title}
-      data-still // it slides out as a whole
       sx={{ position: "relative", display: "flex", gap: 3, p: narrow ? 1.5 : 2.5, pr: narrow ? 1.5 : 6, borderRadius: narrow ? 0 : 1.5, bgcolor: "rgba(128,128,128,0.12)" }}
     >
       {!narrow && picture && (
@@ -561,19 +561,18 @@ export default function InspirationsPage() {
   }, []);
 
   // Links from elsewhere, the back button, and hashes edited by hand.
-  useEffect(() => {
-    const follow = () => setCurrent(readHash());
-    follow();
+  useLayoutEffect(() => {
+    setCurrent(readHash());
+    const follow = () => crossfade(() => setCurrent(readHash()));
     window.addEventListener("hashchange", follow);
     return () => window.removeEventListener("hashchange", follow);
   }, []);
 
-  const pick = (c: Category) => {
-    if (c === current) return;
+  const pick = (c: Category, also?: () => void) => {
+    if (c === current && !also) return;
     // pushState, as a plain hash link would leave an entry Next can't come back to from another page.
-    window.history.pushState(null, "", c === ALL ? window.location.pathname + window.location.search : hashOf(c));
-    setCurrent(c);
-    toTop();
+    if (c !== current) window.history.pushState(null, "", c === ALL ? window.location.pathname + window.location.search : hashOf(c));
+    crossfade(() => { also?.(); setCurrent(c); }, toTop);
   };
 
   // From far down the old list, start at the top of the new one.
@@ -603,12 +602,7 @@ export default function InspirationsPage() {
   const summaryOf = useSummaries(all);
 
   // Tags are among what the search looks in.
-  const showTag = (tag: string) => {
-    setOpenId(null);
-    setQuery(tag);
-    pick(ALL);
-    toTop();
-  };
+  const showTag = (tag: string) => pick(ALL, () => { setOpenId(null); setQuery(tag); });
 
   const toCollectionItem = (item: Item): CollectionItem => {
     const picture = pictureOf(item);
@@ -642,7 +636,7 @@ export default function InspirationsPage() {
       </p>
       {failed && <p style={{ opacity: 0.65 }}>The list couldn&apos;t be loaded.</p>}
       {items && (
-        <div ref={listRef} style={{ scrollMarginTop: 72, display: "flex", alignItems: "flex-start", gap: 40, width: "100%", maxWidth: 1320 }}>
+        <div ref={listRef} data-reveal style={{ scrollMarginTop: 72, display: "flex", alignItems: "flex-start", gap: 40, width: "100%", maxWidth: 1320 }}>
           <CategoryMenu {...nav} />
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
@@ -661,7 +655,7 @@ export default function InspirationsPage() {
                 size="small"
                 label="Sort by"
                 value={sort}
-                onChange={(e) => setSort(e.target.value as SortKey)}
+                onChange={(e) => crossfade(() => setSort(e.target.value as SortKey))}
                 sx={{ minWidth: 130 }}
               >
                 {(Object.keys(SORTS) as SortKey[]).map((key) => (

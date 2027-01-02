@@ -48,8 +48,10 @@ export default function AppBar() {
             <Toolbar>
               <Typography variant="h6" component="div" sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, fontFamily: 'Baloo 2, cursive', fontSize: { xs: '1.2rem', sm: '1.5rem', md: '1.8rem' } }}>
                 <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
-                  <span className="logo-mark" style={{ display: 'flex', alignItems: 'center', marginRight: 8, color: 'var(--foreground)', cursor: 'pointer' }} onClick={handleLogoToggle}>
-                    {logo === 'sol' ? <SolSvg style={{ width: 40, height: 40 }} /> : <ShellSvg style={{ width: 40, height: 40 }} />}
+                  <span className="logo-mark" style={{ display: 'grid', marginRight: 8, color: 'var(--foreground)', cursor: 'pointer' }} onClick={handleLogoToggle}>
+                    {/* One on top of the other, to fade between them */}
+                    <SolSvg style={{ gridArea: '1 / 1', width: 40, height: 40, opacity: logo === 'sol' ? 1 : 0 }} />
+                    <ShellSvg style={{ gridArea: '1 / 1', width: 40, height: 40, opacity: logo === 'sol' ? 0 : 1 }} />
                   </span>
                   Deasil
                 </Link>

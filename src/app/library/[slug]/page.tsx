@@ -103,7 +103,7 @@ export default function BookPage() {
           <ListenControls key={slug} bookRef={bookRef} />
         </Box>
         <style>{book.css}</style>
-        <div ref={bookRef} className="gutenberg-book rise-in" dangerouslySetInnerHTML={html} />
+        <div ref={bookRef} className="gutenberg-book" data-reveal dangerouslySetInnerHTML={html} />
       </Box>
     </Box>
   );

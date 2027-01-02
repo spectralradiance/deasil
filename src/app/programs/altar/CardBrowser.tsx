@@ -44,11 +44,11 @@ const BrowseCard = memo(function BrowseCard({ card, index, onInfoClick }: {
       sx={{
         cursor: 'pointer',
         opacity: 0,
-        animation: 'cardSlideIn 0.35s ease forwards',
+        animation: 'cardFadeIn 0.35s ease forwards',
         animationDelay: `${Math.min(index * 10, 600)}ms`,
-        '@keyframes cardSlideIn': {
-          from: { opacity: 0, transform: 'translateY(18px)' },
-          to:   { opacity: 1, transform: 'translateY(0)' },
+        '@keyframes cardFadeIn': {
+          from: { opacity: 0 },
+          to:   { opacity: 1 },
         },
         transition: 'filter 0.15s',
         '&:hover': { filter: 'brightness(1.15)' },

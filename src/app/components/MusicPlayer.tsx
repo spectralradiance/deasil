@@ -11,6 +11,7 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
+import Collapse from "@mui/material/Collapse";
 import IconButton from "@mui/material/IconButton";
 import AlbumIcon from "@mui/icons-material/Album";
 import CloseIcon from "@mui/icons-material/Close";
@@ -23,19 +24,22 @@ const HEIGHT = 120;
 /** Opens or closes the music bar. Only there while an album is on. */
 export function MusicButton() {
   const { album, shown, setShown } = useMusic();
-  if (!album) return null;
+  // Still named while the button shrinks away
+  const [last, setLast] = useState(album);
+  if (album && album !== last) setLast(album);
   const label = shown ? "Hide the music player" : "Show the music player";
   return (
+    <Collapse orientation="horizontal" in={!!album} unmountOnExit sx={{ flexShrink: 0 }}>
     <IconButton
       onClick={() => setShown(!shown)}
       aria-expanded={shown}
       aria-label={label}
-      title={`${label} (${album.title} by ${album.creator})`}
-      className="music-disc"
+      title={`${label} (${last?.title} by ${last?.creator})`}
       sx={{ color: "primary.main" }}
     >
       <AlbumIcon />
     </IconButton>
+    </Collapse>
   );
 }
 
@@ -95,7 +99,7 @@ export default function MusicBar({ belowHeader }: { belowHeader: boolean }) {
           {album && src && (
             <iframe
               key={album.id}
-              className="rise-in"
+              data-reveal
               title={`${album.title} by ${album.creator} on Bandcamp`}
               src={src}
               allow="autoplay"

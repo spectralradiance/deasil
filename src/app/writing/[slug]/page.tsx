@@ -81,7 +81,7 @@ import { useParams } from "next/navigation";
 export default function ArticleDetailPage() {
   const params = useParams();
   const slug = params.slug as string;
-  const [article, setArticle] = React.useState<Post | null>(null);
+  const [article, setArticle] = React.useState<Post | null | undefined>(undefined); // undefined until it has loaded
 
   React.useEffect(() => {
     if (!slug) return;
@@ -92,21 +92,22 @@ export default function ArticleDetailPage() {
     fetchPost();
   }, [slug]);
 
-  if (!article) return <Box sx={{ p: { xs: 1, md: 4 } }}>Article not found.</Box>;
+  if (article === undefined) return null;
+  if (!article) return <Box data-reveal sx={{ p: { xs: 1, md: 4 } }}>Article not found.</Box>;
 
   return (
     <Box sx={{ p: { xs: 1, md: 4 } }}>
       {article.body && <TableOfContents body={article.body} />}
-      <Box sx={{ maxWidth: 700, mx: "auto", px: { xs: 0.5, md: 2 } }}>
-        <Typography data-reveal gutterBottom variant="h2" component="div">
+      <Box data-reveal sx={{ maxWidth: 700, mx: "auto", px: { xs: 0.5, md: 2 } }}>
+        <Typography gutterBottom variant="h2" component="div">
           {article.title}
         </Typography>
         {article.description && (
-          <Typography data-reveal variant="h5" color="text.secondary" sx={{ mb: 2 }}>
+          <Typography variant="h5" color="text.secondary" sx={{ mb: 2 }}>
             {article.description}
           </Typography>
         )}
-        <Box data-reveal sx={{ display: "flex", alignItems: "center", mb: 2 }}>
+        <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
           {article.author && article.author.slug && (
             <Link href={`/writing/author/${article.author.slug.current}`} passHref>
               <Typography component="span" variant="body2" sx={{ mr: 1, textDecoration: 'none', color: 'inherit' }}>
@@ -136,7 +137,7 @@ export default function ArticleDetailPage() {
           )}
         </Box>
         {article.mainImage && (
-          <Card data-reveal sx={{ mb: 2 }}>
+          <Card sx={{ mb: 2 }}>
             <CardMedia
               component="img"
               height="300"

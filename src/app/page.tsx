@@ -35,13 +35,13 @@ export default function Home() {
 
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, width: '100%', maxWidth: 420, mt: { xs: 4, sm: 6 } }} data-reveal-children>
           {sections.map((section) => (
-            <Link key={section.href} href={section.href} className="card-link" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <Link key={section.href} href={section.href} style={{ textDecoration: 'none', color: 'inherit' }}>
               <Box sx={{
                 display: 'flex', alignItems: 'center', gap: 2, p: 2, borderRadius: 2,
                 border: '1px solid transparent', transition: 'border-color 150ms',
                 '&:hover': { borderColor: 'var(--foreground)' },
               }}>
-                <Box className="card-icon" sx={{ width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Box sx={{ width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   {section.icon}
                 </Box>
                 <div>

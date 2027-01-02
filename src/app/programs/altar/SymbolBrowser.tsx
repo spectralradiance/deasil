@@ -20,11 +20,11 @@ const SymbolTile = memo(function SymbolTile({
     <Box onClick={() => onInfo(token)} sx={{
       cursor: 'pointer', textAlign: 'center',
       opacity: 0,
-      animation: 'symSlideIn 0.3s ease forwards',
+      animation: 'symFadeIn 0.3s ease forwards',
       animationDelay: `${Math.min(globalIndex * 15, 500)}ms`,
-      '@keyframes symSlideIn': {
-        from: { opacity: 0, transform: 'translateY(12px)' },
-        to:   { opacity: 1, transform: 'translateY(0)' },
+      '@keyframes symFadeIn': {
+        from: { opacity: 0 },
+        to:   { opacity: 1 },
       },
       transition: 'filter 0.15s',
       '&:hover': { filter: 'brightness(1.25)' },

@@ -4,7 +4,7 @@
 "use client";
 
 import * as React from 'react';
-import { Box, Button, Fab, IconButton, MenuItem, Paper, Select, Typography } from '@mui/material';
+import { Box, Button, Fab, Fade, IconButton, MenuItem, Paper, Select, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import HeadphonesIcon from '@mui/icons-material/Headphones';
 import PauseIcon from '@mui/icons-material/Pause';
@@ -51,9 +51,8 @@ export default function ListenControls({ bookRef }: { bookRef: React.RefObject<H
         {stopped ? 'Listen' : 'Stop listening'}
       </Button>
 
-      {stopped && scrolledPast && (
+      <Fade in={stopped && scrolledPast} unmountOnExit>
         <Fab
-          className="rise-in"
           size="small"
           onClick={speech.start}
           aria-label="Listen from here"
@@ -62,11 +61,10 @@ export default function ListenControls({ bookRef }: { bookRef: React.RefObject<H
         >
           <HeadphonesIcon fontSize="small" />
         </Fab>
-      )}
+      </Fade>
 
-      {!stopped && (
+      <Fade in={!stopped} unmountOnExit>
         <Paper
-          className="rise-in"
           elevation={8}
           role="region"
           aria-label="Read aloud"
@@ -130,7 +128,7 @@ export default function ListenControls({ bookRef }: { bookRef: React.RefObject<H
             </IconButton>
           </Box>
         </Paper>
-      )}
+      </Fade>
     </>
   );
 }

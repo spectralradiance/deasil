@@ -76,7 +76,7 @@ export default function CategoryPage() {
   return (
     <Box sx={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", mt: 4 }}>
       {category && (
-        <Box sx={{ textAlign: "center", mb: 4, maxWidth: 700 }}>
+        <Box data-reveal sx={{ textAlign: "center", mb: 4, maxWidth: 700 }}>
           <Typography variant="h4" component="h1" gutterBottom>
             {category.title}
           </Typography>

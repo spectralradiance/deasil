@@ -11,6 +11,7 @@ import Masonry from "@mui/lab/Masonry";
 import Collapse from "@mui/material/Collapse";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { usePicture } from "../Motion";
 import { musicBarHeight } from "../../MusicContext";
 
 export type ViewMode = "masonry" | "grid" | "rows";
@@ -75,15 +76,16 @@ const ONE_LINE: React.CSSProperties = { textOverflow: "ellipsis", whiteSpace: "n
 const TWO_LINES: React.CSSProperties = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", lineHeight: 1.3 };
 
 function Img({ item, src, sizes, style, onSize }: { item: CollectionItem; src: string; sizes: string; style: React.CSSProperties; onSize?: (w: number, h: number) => void }) {
+  const picture = usePicture(src);
   const onLoad = onSize ? (e: React.SyntheticEvent<HTMLImageElement>) => onSize(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight) : undefined;
   if (!src) {
     return <div style={{ ...style, aspectRatio: `${item.width} / ${item.height}`, background: "rgba(128,128,128,0.2)" }} />;
   }
   return item.optimized === false ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={item.title} width={item.width} height={item.height} loading="lazy" style={style} onLoad={onLoad} />
+    <img {...picture} src={src} alt={item.title} width={item.width} height={item.height} loading="lazy" style={style} onLoad={onLoad} />
   ) : (
-    <Image src={src} alt={item.title} width={item.width} height={item.height} sizes={sizes} style={style} onLoad={onLoad} />
+    <Image {...picture} src={src} alt={item.title} width={item.width} height={item.height} sizes={sizes} style={style} onLoad={onLoad} />
   );
 }
 

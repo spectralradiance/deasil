@@ -5,13 +5,12 @@ import { Baloo_2, Comfortaa } from "next/font/google";
 import "./globals.css";
 import "./motion.css";
 import React from "react";
-import { flushSync } from "react-dom";
 import { ThemeProvider, useTheme } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { cssVariables, DEFAULT_THEME, getTheme, isThemeName, type Mode, type ThemeName } from "./theme";
 
 import AppBar from './AppBar';
-import Motion, { reducedMotion } from './components/Motion';
+import Motion, { crossfade } from './components/Motion';
 import PageTransitions from './components/PageTransitions';
 import { TocContext } from './TocContext';
 import { MusicProvider } from './MusicContext';
@@ -41,18 +40,6 @@ const pageMeta = (
     <meta name="description" content="Writing, photography and tools for spiritual ecology. Deasil means to move sunwise, the natural direction of the day." />
   </>
 );
-
-let sweeps = 0;
-
-/** Changes the theme with a sweep round the page (motion.css), where the browser can do that. */
-function sweep(change: () => void) {
-  if (typeof document.startViewTransition !== 'function' || reducedMotion()) return change();
-  const root = document.documentElement;
-  const current = ++sweeps;
-  root.dataset.sweep = '';
-  const done = () => { if (current === sweeps) delete root.dataset.sweep; };
-  document.startViewTransition(() => flushSync(change)).finished.then(done, done);
-}
 
 export const ThemeModeContext = React.createContext({
   mode: 'light' as Mode,
@@ -87,8 +74,8 @@ export default function RootLayout({
   }, []);
 
 
-  // Remember the theme and mode, and give plain CSS the theme's colours as variables
-  React.useEffect(() => {
+  // Remember the theme and mode, and give plain CSS the theme's colours as variables, before they're needed
+  React.useLayoutEffect(() => {
     if (typeof window !== 'undefined' && mode) {
       document.documentElement.setAttribute('data-theme', mode);
       window.localStorage.setItem('theme', mode);
@@ -101,9 +88,9 @@ export default function RootLayout({
 
   const themeMode = React.useMemo(() => ({
     mode: mode ?? 'light',
-    setMode: (next: Mode) => { if (next !== mode) sweep(() => setMode(next)); },
+    setMode: (next: Mode) => { if (next !== mode) crossfade(() => setMode(next)); },
     themeName,
-    setThemeName: (next: ThemeName) => { if (next !== themeName) sweep(() => setThemeName(next)); },
+    setThemeName: (next: ThemeName) => { if (next !== themeName) crossfade(() => setThemeName(next)); },
   }), [mode, themeName]);
 
   if (!mode) return (
@@ -132,7 +119,7 @@ export default function RootLayout({
               <AppBar />
               <PageTransitions />
               <Motion />
-              {children}
+              <div className="page">{children}</div>
             </MusicProvider>
           </ThemeProvider>
           </ThemeModeContext.Provider>

@@ -135,7 +135,7 @@ export default function AltarPage() {
           </Box>
         </Box>
 
-        <Box sx={{ display: browseOpen ? 'none' : 'block', width: '100%', mb: 2 }}>
+        <Box data-reveal sx={{ display: browseOpen ? 'none' : 'block', width: '100%', mb: 2 }}>
           <TextField
             label="Message"
             placeholder="A question, an intention, or nothing at all"
@@ -176,6 +176,7 @@ export default function AltarPage() {
 
         {browseOpen && (
           <Tabs
+            data-reveal
             value={browseTab}
             onChange={(_, value: number) => setBrowseTab(value)}
             centered
@@ -195,7 +196,7 @@ export default function AltarPage() {
           />
         )}
 
-        <Box sx={{ display: browseOpen ? 'none' : 'flex', flexDirection: 'column', gap: 4, width: '100%', mt: 2 }}>
+        <Box data-reveal sx={{ display: browseOpen ? 'none' : 'flex', flexDirection: 'column', gap: 4, width: '100%', mt: 2 }}>
           {readings.map((reading, idx) => (
             <motion.div
               key={reading.id}

@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Collapse from "@mui/material/Collapse";
 import { client } from "../sanity-client";
 
 type Seen = { title: string; slug: string };
@@ -27,8 +28,8 @@ export default function SeenThisMonth() {
       .catch((e) => console.error("Error fetching this month's species:", e));
   }, [now]);
 
-  if (seen.length === 0) return null;
   return (
+    <Collapse in={seen.length > 0}>
     <p style={{ maxWidth: 900, margin: "0 0 20px", lineHeight: 1.8 }}>
       <strong>Seen in {now.toLocaleDateString("en-US", { month: "long" })} in past years: </strong>
       {seen.map((s, i) => (
@@ -38,5 +39,6 @@ export default function SeenThisMonth() {
         </span>
       ))}
     </p>
+    </Collapse>
   );
 }
