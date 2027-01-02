@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Box, Typography } from '@mui/material';
 import CreateOutlined from '@mui/icons-material/CreateOutlined';
 import PhotoCameraOutlined from '@mui/icons-material/PhotoCameraOutlined';
-import AsciiArt from './components/ascii/AsciiArt';
 import AltarIcon from './programs/AltarIcon';
 import SundialIcon from './programs/SundialIcon';
 
@@ -24,9 +23,6 @@ export default function Home() {
   return (
     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
       <Box sx={{ width: '100%', maxWidth: 1200, px: 2, pt: { xs: 2, sm: 4 }, pb: { xs: 4, sm: 8 }, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Box sx={{ width: '100%', maxWidth: 560 }}>
-          <AsciiArt />
-        </Box>
         <h1 className="home-heading" style={{ fontSize: '3rem', margin: '16px 0 8px' }}>Deasil</h1>
         <Typography variant="body1" align="center" sx={{ maxWidth: 560, opacity: 0.8 }}>
           Writing, photography and tools for spiritual ecology.
