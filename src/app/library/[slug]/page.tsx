@@ -9,7 +9,7 @@ import ListenControls from './ListenControls';
 import { bookFile, byline, epubUrl, type BookMeta } from '../types';
 import '../library.css';
 
-const BOOKS = '/inspirations#tags=book';
+const BACK = '/inspirations';
 
 interface Book {
   meta: BookMeta;
@@ -72,7 +72,7 @@ export default function BookPage() {
     return (
       <Box sx={{ p: 4, textAlign: 'center' }}>
         <Typography sx={{ mb: 2 }}>This book couldn&apos;t be loaded.</Typography>
-        <Link href={BOOKS}>Back to the books</Link>
+        <Link href={BACK}>Back to Inspirations</Link>
       </Box>
     );
   }
@@ -86,7 +86,7 @@ export default function BookPage() {
       <Box sx={{ maxWidth: 760, mx: 'auto' }}>
         <Box data-reveal sx={{ mb: 4, pb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
           <Typography variant="body2" sx={{ mb: 1 }}>
-            <Link href={BOOKS} style={{ opacity: 0.65 }}>← Books</Link>
+            <Link href={BACK} style={{ opacity: 0.65 }}>← Inspirations</Link>
           </Typography>
           <Typography variant="h4" component="h1">{meta.title}</Typography>
           <Typography color="text.secondary">

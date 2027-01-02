@@ -1,0 +1,77 @@
+{
+  "authors": [
+    {
+      "name": "Joanna Macy",
+      "about": "A scholar of Buddhism and systems thinking, and the root teacher of the Work That Reconnects. Macy (1929–2025) taught that grief for the world comes from belonging to it, and can become the strength to act.",
+      "books": [
+        { "title": "World as Lover, World as Self", "year": 1991, "cover": 715888, "description": "Essays joining Buddhist teaching, systems thinking and activism. The world is not a battlefield or a trap to escape from, but something loved, and in the end not separate from oneself." },
+        { "title": "Coming Back to Life", "with": "Molly Young Brown", "year": 1998, "cover": 656815, "description": "The handbook for the Work That Reconnects: group practices for turning grief and fear for the world into the strength to act for it." },
+        { "title": "Active Hope", "with": "Chris Johnstone", "year": 2012, "cover": 12177095, "description": "Hope as something you do rather than something you have, by way of gratitude, honoring pain for the world, seeing with new eyes and going forth." }
+      ]
+    },
+    {
+      "name": "Thomas Berry",
+      "about": "A Catholic priest and historian of cultures (1914–2009) who saw the ecological crisis as a crisis of story. For Berry the universe is a communion of subjects, not a collection of objects, and its history is a sacred story that everyone shares.",
+      "books": [
+        { "title": "The Dream of the Earth", "year": 1988, "cover": 833930, "description": "The book that set out Berry's new story: the unfolding of the universe itself, in which humans are part of the Earth community and not its owners." },
+        { "title": "The Universe Story", "with": "Brian Swimme", "year": 1992, "cover": 48459, "url": "https://openlibrary.org/works/OL90333W", "description": "The history of the universe told as one story, from the first flaring forth to the present. A cosmologist and a cultural historian end it at a choice: whether to enter an “Ecozoic” era." },
+        { "title": "The Great Work", "year": 1999, "cover": 391272, "description": "Berry names the task of our time, moving from a human presence that devastates the Earth to one that benefits it, and asks what law, religion, economics and education would each have to become." }
+      ]
+    },
+    {
+      "name": "Llewellyn and Emmanuel Vaughan-Lee",
+      "about": "Father and son, both Sufi teachers. Llewellyn's writing helped give spiritual ecology its name and shape. Emmanuel founded Emergence Magazine, which brings together ecology, culture and spirituality.",
+      "books": [
+        { "title": "Spiritual Ecology: The Cry of the Earth", "by": "Edited by Llewellyn Vaughan-Lee", "year": 2013, "cover": 10540760, "source": "Golden Sufi Center", "url": "https://goldensufi.org/books/", "description": "Essays from Buddhist, Sufi, Christian, Indigenous and other voices, making the case that the ecological crisis is also a spiritual one, and that outer repair needs an inner change." },
+        { "title": "Spiritual Ecology: 10 Practices to Reawaken the Sacred in Everyday Life", "by": "Llewellyn Vaughan-Lee and Hilary Hart", "year": 2017, "picture": "https://is1-ssl.mzstatic.com/image/thumb/Publication111/v4/99/41/0d/99410d10-f800-d629-2511-fe6093286a6b/9781941394205.jpg/600x600bb.jpg", "source": "Golden Sufi Center", "url": "https://goldensufi.org/books/", "description": "A short, practical companion to The Cry of the Earth. Its practices are ordinary ones, such as walking, breathing, cooking and cleaning, done with attention and care." },
+        { "title": "Remembering Earth", "by": "Emmanuel Vaughan-Lee", "year": 2026, "picture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/eb/11/ac/eb11acd2-0eb9-315a-f7d3-85e9863112f1/9780834846722.d.jpg/600x600bb.jpg", "source": "Emergence Magazine", "url": "https://store.emergencemagazine.org/products/remembering-earth-a-spiritual-ecology", "description": "Spiritual ecology as a practice. The book follows grief and love toward a remembered bond with the living Earth, and ends with practices of breath, walking, listening and prayer." }
+      ]
+    },
+    {
+      "name": "David Abram",
+      "about": "A philosopher, ecologist and sleight-of-hand magician. Abram coined the phrase “the more-than-human world”, and writes about the senses as a way of taking part in it.",
+      "books": [
+        { "title": "The Spell of the Sensuous", "year": 1996, "cover": 6808343, "description": "Part philosophy, part field notes from time among traditional healers in Asia. Abram asks how alphabetic writing drew our senses away from the living world, and how we might hear it speak again." },
+        { "title": "Becoming Animal", "year": 2010, "cover": 11594275, "description": "Starting from the body, an animal among other animals, and from shadows, houses, stones and birds, Abram asks what it would mean to belong again to a world that is alive and aware." }
+      ]
+    },
+    {
+      "name": "Ursula Goodenough",
+      "about": "A cell biologist at Washington University in St. Louis, and a leading voice of religious naturalism: finding reverence and meaning in nature as science describes it, without the supernatural.",
+      "books": [
+        { "title": "The Sacred Depths of Nature", "year": 1998, "cover": 124447, "description": "Each chapter tells part of the story of life, from the origins of the Earth to sex and death, and then reflects on it. A largely rewritten second edition came out in 2023." }
+      ]
+    },
+    {
+      "name": "Wahinkpe Topa (Four Arrows) and Darcia Narvaez",
+      "about": "A scholar of Indigenous worldviews and a psychologist of moral development, who ask what it would take to live again as relatives of the rest of life.",
+      "books": [
+        { "title": "Restoring the Kinship Worldview", "year": 2022, "cover": 14674912, "description": "Twenty-eight precepts for rebalancing life on Earth, each opened by an Indigenous voice and followed by a conversation between the two authors." }
+      ]
+    }
+  ],
+  "music": [
+    {
+      "name": "bvdub and Loscil",
+      "about": "Slow, vast ambient music. bvdub is Brock Van Wey. Loscil is Scott Morgan, of Vancouver, whose records often take their names from the coast around him.",
+      "albums": [
+        { "title": "Erebus", "creator": "bvdub & Loscil", "year": 2013, "album": "481442721", "url": "https://glacialmovements.bandcamp.com/album/erebus", "description": "The two together: a dark, frozen record named after the Greek personification of darkness." },
+        { "title": "One Last Look at the Sea", "creator": "bvdub", "year": 2011, "album": "547930773", "url": "https://bvdub.bandcamp.com/album/one-last-look-at-the-sea", "description": "Van Wey has called it a seminal work for him." },
+        { "title": "Home", "creator": "Brock Van Wey", "year": 2015, "album": "200675916", "url": "https://bvdub.bandcamp.com/album/home", "description": "Eleven tracks, and more than two and three-quarter hours." },
+        { "title": "coast/range/arc//", "creator": "Loscil", "year": 2011, "album": "1933838016", "url": "https://loscil.bandcamp.com/album/coast-range-arc", "description": "Long pieces named for mountains and snowfields, among them Black Tusk and Brohm Ridge." },
+        { "title": "Endless Falls", "creator": "Loscil", "year": 2010, "album": "3590567650", "url": "https://loscil.bandcamp.com/album/endless-falls", "description": "It begins and ends with rain recorded in Morgan's back yard, and has a track called Dub for Cascadia." }
+      ]
+    },
+    {
+      "name": "Cascadian black metal",
+      "about": "Long, atmospheric black metal from the Pacific Northwest and the coast to its south, drawn to forests, mountains and weather.",
+      "albums": [
+        { "title": "Two Hunters", "creator": "Wolves in the Throne Room", "year": 2007, "album": "2456241413", "url": "https://wolvesinthethroneroom.bandcamp.com/album/two-hunters", "description": "Four tracks from Olympia, Washington, ending with the long I Will Lay Down My Bones Among the Rocks and Roots." },
+        { "title": "Celestial Lineage", "creator": "Wolves in the Throne Room", "year": 2011, "album": "734137787", "url": "https://wolvesinthethroneroom.bandcamp.com/album/celestial-lineage", "description": "The end of the trilogy that Two Hunters began." },
+        { "title": "Rain", "creator": "Fauna", "year": 2006, "album": "2392602080", "url": "https://fauna.bandcamp.com/album/rain", "description": "One album-length piece in two untitled parts." },
+        { "title": "Ást", "creator": "Skagos", "year": 2009, "album": "512961634", "url": "https://skagos.bandcamp.com/album/st", "description": "Six tracks from Vancouver Island." },
+        { "title": "Cold of Ages", "creator": "Ash Borer", "year": 2012, "album": "3190260555", "url": "https://ashborer.bandcamp.com/album/cold-of-ages-3", "description": "Four long tracks from northern California." }
+      ]
+    }
+  ]
+}
