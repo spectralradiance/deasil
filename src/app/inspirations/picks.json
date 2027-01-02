@@ -50,6 +50,13 @@
       ]
     }
   ],
+  "organizations": [
+    { "name": "Work That Reconnects Network", "url": "https://workthatreconnects.org/", "text": "Carries on the group work that Joanna Macy began. It has a map of facilitators around the world, a calendar of workshops and webinars, and a journal, Deep Times." },
+    { "name": "Wild Church Network", "url": "https://www.wildchurchnetwork.com/", "text": "A network of communities that gather outdoors, with the living world as part of the congregation. Some are Christian, some belong to other traditions or to none. It has a map for finding one nearby." },
+    { "name": "Spiritual Naturalist Society", "url": "https://www.snsociety.org/", "text": "A community for spiritual practice without the supernatural, drawing on traditions such as Buddhism, Stoicism and Taoism. It publishes articles, offers a course and holds events." },
+    { "name": "World Pantheist Movement", "url": "https://pantheism.net/", "text": "For people who revere the universe and nature without belief in the supernatural. It sets out the principles of scientific pantheism, and has local groups in several countries." },
+    { "name": "The Center for Spirituality in Nature", "url": "https://www.centerforspiritualityinnature.org/", "text": "Outdoor programs, walks and gatherings for deepening spiritual life through nature, with practices to try alone and help for starting a group." }
+  ],
   "music": [
     {
       "name": "bvdub and Loscil",

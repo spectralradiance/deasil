@@ -1,4 +1,4 @@
-// The few authors and artists the site draws on most, from picks.json, with pictures from images.json
+// The few authors, organizations and artists the site draws on most, from picks.json, with pictures from images.json
 // (scripts/inspirations/fetch-images.mjs). What the page used to list is in scripts/inspirations/later.
 //
 // Books link to a search for a copy, or to their publisher. Albums play in Bandcamp's player, in a bar
@@ -114,6 +114,21 @@ export default function InspirationsPage() {
             </Box>
           </Box>
         ))}
+      </Box>
+
+      <Box component="section" sx={{ mt: 9 }}>
+        <h2 style={sectionTitle}>Organizations</h2>
+        <p style={{ ...muted, marginTop: 16, fontSize: "0.95rem" }}>Deasil has no official affiliation with any of these.</p>
+        <Box component="ul" sx={{ listStyle: "none", mt: 3, display: "grid", gap: 3 }}>
+          {picks.organizations.map(({ name, url, text }) => (
+            <li key={name}>
+              <h3 style={{ fontSize: "1.1rem", lineHeight: 1.3 }}>
+                <a href={url} target="_blank" rel="noreferrer" style={link}>{name} ⤤</a>
+              </h3>
+              <p style={{ marginTop: 4, lineHeight: 1.6, maxWidth: "65ch" }}>{text}</p>
+            </li>
+          ))}
+        </Box>
       </Box>
 
       <Box component="section" sx={{ mt: 9 }}>
