@@ -129,6 +129,12 @@ export default function InspirationsPage() {
             </li>
           ))}
         </Box>
+        <p style={{ marginTop: 24, lineHeight: 1.6, maxWidth: "65ch" }}>
+          For many more books and websites, see{" "}
+          <a href="https://religiousnaturalism.org/varieties-of-religious-naturalism/" target="_blank" rel="noreferrer" style={link}>
+            Varieties of Religious Naturalism ⤤
+          </a>
+        </p>
       </Box>
 
       <Box component="section" sx={{ mt: 9 }}>
